@@ -1,10 +1,10 @@
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app';
-import { checkDatabase, prisma } from '../../src/lib/prisma';
+import { prisma } from '../../src/lib/prisma';
+import { makeTestApp } from '../helpers/app';
 import { resetDatabase } from '../helpers/db';
 
-const app = createApp({ corsOrigin: 'http://localhost:5173', checkDb: checkDatabase });
+const app = makeTestApp();
 
 describe('Intégration - santé et base de données', () => {
   beforeEach(resetDatabase);

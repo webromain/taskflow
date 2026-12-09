@@ -1,6 +1,8 @@
 /** Règles métier partagées entre le front et le back (une seule source de vérité). */
 
 export const PASSWORD_MIN_LENGTH = 8;
+/** bcrypt ignore tout ce qui dépasse 72 octets. */
+export const PASSWORD_MAX_LENGTH = 72;
 export const TASK_TITLE_MAX_LENGTH = 120;
 export const TASK_DESCRIPTION_MAX_LENGTH = 2000;
 /** Une tâche est « proche de l'échéance » si elle arrive à terme dans ce nombre de jours. */

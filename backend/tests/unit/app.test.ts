@@ -1,9 +1,8 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app';
+import { makeTestApp } from '../helpers/app';
 
-const makeApp = (checkDb: () => Promise<boolean>) =>
-  createApp({ corsOrigin: 'http://localhost:5173', checkDb });
+const makeApp = (checkDb: () => Promise<boolean>) => makeTestApp({ checkDb });
 
 describe('GET /api/health (base simulée)', () => {
   it('renvoie 200 et status "ok" quand la base répond', async () => {

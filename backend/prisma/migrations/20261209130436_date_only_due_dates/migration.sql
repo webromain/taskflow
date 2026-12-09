@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Project" ALTER COLUMN "endDate" SET DATA TYPE DATE;
+
+-- AlterTable
+ALTER TABLE "Task" ALTER COLUMN "dueDate" SET DATA TYPE DATE;

@@ -304,16 +304,9 @@ Astuce : notez **chaque bug trouvé pendant le développement** (issue GitHub av
 
 ---
 
-## 5. Répartition dans le binôme (proposition)
+## 5. Répartition dans le binôme
 
-| | Personne A : « Back & qualité serveur » | Personne B : « Front & qualité UI » |
-|---|---|---|
-| Dév | API, Prisma, auth, policies, filtres, dashboard | Pages React, formulaires, filtres UI, dashboard, responsive |
-| Tests | Unitaires back, intégration, sécurité, performance | Unitaires front, E2E Playwright, accessibilité |
-| Doc | OpenAPI, architecture, installation | Cahier de tests (mise en forme), captures, README |
-| Ensemble | Étape 0, schémas Zod partagés, revue croisée des PR, rapport qualité final | |
-
-Chacun relit les PR de l'autre, ce qui améliore la qualité du code et donne une bonne vue d'ensemble pour la soutenance.
+Voir **[docs/REPARTITION.md](docs/REPARTITION.md)** : découpage par fonctionnalité (chacun fait back + front + tests de ses fonctionnalités), contrats partagés écrits d'abord, calendrier jusqu'au 3 janvier 2027 et points de rendez-vous.
 
 ---
 

@@ -15,6 +15,19 @@ describe('App - routage et navigation', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Bienvenue sur TaskFlow/ })).toBeInTheDocument();
   });
 
+  it.each([
+    ['/login', 'Connexion'],
+    ['/register', 'Inscription'],
+    ['/tasks', 'Tâches'],
+    ['/projects', 'Projets'],
+    ['/projects/abc', 'Détail du projet'],
+    ['/profile', 'Mon profil'],
+  ])('la route %s affiche la page « %s »', (route, title) => {
+    renderWithProviders(<App />, { route });
+
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+  });
+
   it('affiche une page 404 pour une route inconnue', () => {
     renderWithProviders(<App />, { route: '/route/inconnue' });
 

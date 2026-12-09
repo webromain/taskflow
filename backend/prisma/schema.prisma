@@ -45,7 +45,7 @@ model Project {
   id          String    @id @default(cuid())
   name        String
   description String?
-  endDate     DateTime?
+  endDate     DateTime? @db.Date
   createdById String
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -76,7 +76,7 @@ model Task {
   description String?
   priority    TaskPriority @default(NORMAL)
   status      TaskStatus   @default(TODO)
-  dueDate     DateTime?
+  dueDate     DateTime?    @db.Date
   projectId   String?
   creatorId   String
   assigneeId  String?

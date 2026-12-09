@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { TASK_STATUS_LABELS, TASK_STATUSES } from '@taskflow/shared';
 import { getHealth } from '../api/health';
+import { queryKeys } from '../api/queryKeys';
 
+// Propriétaire : Nicolas (sprint 3) : deviendra le tableau de bord (GET /api/dashboard).
 function ApiStatus() {
   const { data, isPending, isError } = useQuery({
-    queryKey: ['health'],
+    queryKey: queryKeys.health,
     queryFn: getHealth,
     refetchInterval: 15_000,
   });
