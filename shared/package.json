@@ -1,0 +1,16 @@
+{
+  "name": "@taskflow/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Constantes et schémas de validation (zod) partagés entre le front et le back",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
