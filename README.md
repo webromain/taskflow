@@ -20,10 +20,10 @@ cp .env.example .env      # une seule fois, puis changer les mots de passe / sec
 docker compose up --build
 ```
 
-| Service | URL |
-|---|---|
-| Front | http://localhost:5173 |
-| API | http://localhost:4000/api/health |
+| Service    | URL                                                  |
+| ---------- | ---------------------------------------------------- |
+| Front      | http://localhost:5173                                |
+| API        | http://localhost:4000/api/health                     |
 | PostgreSQL | localhost:5433 (bases `taskflow` et `taskflow_test`) |
 
 Le code de `backend/src`, `frontend/src` et `shared/src` est monté dans les conteneurs : les modifications sont rechargées à chaud.
