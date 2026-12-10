@@ -1,0 +1,188 @@
+import {
+  TASK_PRIORITIES,
+  TASK_PRIORITY_LABELS,
+  TASK_STATUS_LABELS,
+  TASK_STATUSES,
+  type TaskPriority,
+  type TaskSort,
+  type TaskStatus,
+} from '@taskflow/shared';
+import { useEffect, useState } from 'react';
+import { Button, cx, FormField, Input, Select } from '../../components/ui';
+import { countActiveFilters, type TaskFilters } from './taskFilters';
+
+const statusOptions = TASK_STATUSES.map((s) => ({ value: s, label: TASK_STATUS_LABELS[s] }));
+const priorityOptions = TASK_PRIORITIES.map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p] }));
+const assigneeOptions = [
+  { value: 'me', label: 'Moi' },
+  { value: 'none', label: 'Personne' },
+];
+const sortOptions: { value: TaskSort; label: string }[] = [
+  { value: '-updatedAt', label: 'Dernière modification' },
+  { value: 'dueDate', label: 'Échéance (la plus proche)' },
+  { value: '-dueDate', label: 'Échéance (la plus lointaine)' },
+  { value: '-priority', label: 'Priorité (haute d’abord)' },
+  { value: 'priority', label: 'Priorité (basse d’abord)' },
+  { value: '-createdAt', label: 'Création (récentes)' },
+  { value: 'createdAt', label: 'Création (anciennes)' },
+];
+
+/** Délai avant d'appliquer la recherche : on n'appelle pas l'API à chaque touche. */
+export const SEARCH_DEBOUNCE_MS = 300;
+
+export interface TaskFiltersBarProps {
+  filters: TaskFilters;
+  onChange: (patch: TaskFilters) => void;
+  onReset: () => void;
+}
+
+export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarProps) {
+  const [search, setSearch] = useState(filters.q ?? '');
+
+  // L'URL change (retour arrière, réinitialisation) : le champ suit.
+  const [lastQ, setLastQ] = useState(filters.q);
+  if (filters.q !== lastQ) {
+    setLastQ(filters.q);
+    setSearch(filters.q ?? '');
+  }
+
+  useEffect(() => {
+    const value = search.trim();
+    if (value === (filters.q ?? '')) return;
+    const timer = setTimeout(() => onChange({ q: value || undefined }), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [search, filters.q, onChange]);
+
+  const active = countActiveFilters(filters);
+  // Sur mobile, les filtres avancés sont repliés pour laisser la place à la liste.
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <section
+      aria-label="Filtres des tâches"
+      className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+    >
+      <div className="flex items-end gap-2">
+        <FormField label="Rechercher" className="flex-1">
+          {(field) => (
+            <Input
+              {...field}
+              type="search"
+              placeholder="Titre de la tâche…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          )}
+        </FormField>
+        <Button
+          variant="secondary"
+          className="md:hidden"
+          aria-expanded={expanded}
+          aria-controls="task-filters-advanced"
+          onClick={() => setExpanded((v) => !v)}
+        >
+          Filtres{active > 0 ? ` (${active})` : ''}
+        </Button>
+      </div>
+      <div
+        id="task-filters-advanced"
+        className={cx(
+          expanded ? 'grid' : 'hidden',
+          'mt-3 gap-3 sm:grid-cols-2 md:grid lg:grid-cols-4',
+        )}
+      >
+        <FormField label="Statut">
+          {(field) => (
+            <Select
+              {...field}
+              options={statusOptions}
+              placeholder="Tous les statuts"
+              value={filters.status ?? ''}
+              onChange={(e) => onChange({ status: (e.target.value || undefined) as TaskStatus })}
+            />
+          )}
+        </FormField>
+        <FormField label="Priorité">
+          {(field) => (
+            <Select
+              {...field}
+              options={priorityOptions}
+              placeholder="Toutes les priorités"
+              value={filters.priority ?? ''}
+              onChange={(e) =>
+                onChange({ priority: (e.target.value || undefined) as TaskPriority })
+              }
+            />
+          )}
+        </FormField>
+        <FormField label="Responsable">
+          {(field) => (
+            <Select
+              {...field}
+              options={assigneeOptions}
+              placeholder="Tout le monde"
+              value={
+                filters.assigneeId === 'me' || filters.assigneeId === 'none'
+                  ? filters.assigneeId
+                  : ''
+              }
+              onChange={(e) => onChange({ assigneeId: e.target.value || undefined })}
+            />
+          )}
+        </FormField>
+        <FormField label="Échéance à partir du">
+          {(field) => (
+            <Input
+              {...field}
+              type="date"
+              value={filters.dueFrom ?? ''}
+              max={filters.dueTo}
+              onChange={(e) => onChange({ dueFrom: e.target.value || undefined })}
+            />
+          )}
+        </FormField>
+        <FormField label="Échéance jusqu’au">
+          {(field) => (
+            <Input
+              {...field}
+              type="date"
+              value={filters.dueTo ?? ''}
+              min={filters.dueFrom}
+              onChange={(e) => onChange({ dueTo: e.target.value || undefined })}
+            />
+          )}
+        </FormField>
+        <FormField label="Trier par">
+          {(field) => (
+            <Select
+              {...field}
+              options={sortOptions}
+              value={filters.sort ?? '-updatedAt'}
+              onChange={(e) => onChange({ sort: e.target.value as TaskSort })}
+            />
+          )}
+        </FormField>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            checked={filters.overdue === true}
+            onChange={(e) => onChange({ overdue: e.target.checked ? true : undefined })}
+          />
+          Seulement les tâches en retard
+        </label>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onReset}
+          disabled={active === 0 && !filters.sort}
+        >
+          Réinitialiser les filtres{active > 0 ? ` (${active})` : ''}
+        </Button>
+      </div>
+    </section>
+  );
+}
