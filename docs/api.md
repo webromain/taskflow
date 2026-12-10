@@ -5,7 +5,7 @@
 
 - Base : `http://localhost:4000/api` (en dev, le front passe par le proxy Vite sur `/api`)
 - Format : JSON (`Content-Type: application/json`), corps limité à 100 ko
-- Dates : `AAAA-MM-JJ` pour les échéances et dates de fin, ISO 8601 (`2026-12-09T10:00:00.000Z`) pour `createdAt` / `updatedAt`
+- Dates : `AAAA-MM-JJ` pour les échéances et dates de fin, ISO 8601 (`2026-12-09T10:00:00.000Z`) pour `createdAt` / `updatedAt`. « Aujourd’hui » (retard, échéance proche) est la date UTC du serveur
 - Statut : ✅ implémenté · 🚧 à faire (propriétaire entre parenthèses)
 
 ---
@@ -118,11 +118,11 @@ interface MemberDto { userId: string; name: string; email: string; role: 'ADMIN'
 
 | | Route | Corps / query | Réponses |
 |---|---|---|---|
-| 🚧 | `GET /tasks` | `taskQuerySchema` (voir ci-dessous) | **200** `Paginated<TaskDto>` · 400 |
-| 🚧 | `POST /tasks` | `createTaskSchema` | **201** `TaskDto` · 400 · 403 (projet dont on n'est pas membre) |
-| 🚧 | `GET /tasks/:id` | — | **200** `TaskDto` · 404 |
-| 🚧 | `PATCH /tasks/:id` | `updateTaskSchema` (au moins un champ) | **200** `TaskDto` · 400 · 403 · 404 |
-| 🚧 | `DELETE /tasks/:id` | — | **204** · 403 · 404 |
+| ✅ | `GET /tasks` | `taskQuerySchema` (voir ci-dessous) | **200** `Paginated<TaskDto>` · 400 |
+| ✅ | `POST /tasks` | `createTaskSchema` | **201** `TaskDto` · 400 · 403 (projet dont on n'est pas membre) |
+| ✅ | `GET /tasks/:id` | — | **200** `TaskDto` · 404 |
+| ✅ | `PATCH /tasks/:id` | `updateTaskSchema` (au moins un champ) | **200** `TaskDto` · 400 · 403 · 404 |
+| ✅ | `DELETE /tasks/:id` | — | **204** · 403 · 404 |
 
 **Corps de création :** `{ title, description?, priority? = NORMAL, status? = TODO, dueDate?, projectId?, assigneeId? }`. Les champs inconnus (`creatorId`…) sont refusés.
 
@@ -173,6 +173,21 @@ interface UserSummary { id: string; name: string; email: string }
 | 🚧 | `GET /dashboard` | **200** `DashboardDto` |
 
 Calculé sur le même périmètre que `GET /tasks`, avec `accessibleTasksWhere`.
+
+✅ Briques réutilisables (`backend/src/modules/tasks/`) pour rester cohérent avec `GET /tasks` :
+
+| Fonction | Fichier | Rôle |
+|---|---|---|
+| `overdueWhere(today)` / `dueSoonWhere(today)` | `task.query.ts` | conditions Prisma « en retard » / « échéance proche » |
+| `taskDtoInclude`, `toTaskDto(task, today)` | `task.dto.ts` | `include` Prisma et conversion en `TaskDto` |
+| `todayDateOnly()` | `task.rules.ts` | date du jour `AAAA-MM-JJ` (UTC) |
+
+```ts
+const today = todayDateOnly();
+const where = { AND: [accessibleTasksWhere(userId), overdueWhere(today)] };
+const tasks = await prisma.task.findMany({ where, include: taskDtoInclude, orderBy: { dueDate: 'asc' } });
+const overdue = tasks.map((t) => toTaskDto(t, today));
+```
 
 ```ts
 interface DashboardDto {
