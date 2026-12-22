@@ -40,6 +40,8 @@ npx playwright install chromium         # une seule fois
 npm run test:e2e                        # end-to-end (nécessite docker compose up)
 ```
 
+⚠️ `npm run test:e2e` recharge d'abord les données de démo (`e2e/global-setup.ts`) : la base de l'application lancée par docker compose est remise à zéro.
+
 Autres commandes : `npm run lint`, `npm run typecheck`, `npm run test:coverage -w backend`, `npx playwright show-report`.
 
 ## Base de données
@@ -48,6 +50,19 @@ Autres commandes : `npm run lint`, `npm run typecheck`, `npm run test:coverage -
 npm run db:migrate -w backend -- --name <nom>   # créer une migration après modification de schema.prisma
 npm run db:studio -w backend                    # explorer les données
 ```
+
+### Données de démonstration
+
+```bash
+docker compose exec backend npx tsx prisma/seed.ts
+```
+
+Vide la base de dev puis crée 4 comptes, 3 projets et 19 tâches. Les échéances sont calculées par rapport au jour d'exécution, il y a donc toujours des tâches en retard et à échéance proche.
+
+| Compte | Mot de passe |
+| --- | --- |
+| `alice@taskflow.dev` (admin de 2 projets, le plus de données) | `Demo1234` |
+| `bob@taskflow.dev`, `chloe@taskflow.dev`, `david@taskflow.dev` | `Demo1234` |
 
 ## Structure
 

@@ -13,7 +13,11 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "dotenv run -q -f ../.env -- prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "dotenv run -q -f ../.env -- prisma studio"
+    "db:studio": "dotenv run -q -f ../.env -- prisma studio",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
