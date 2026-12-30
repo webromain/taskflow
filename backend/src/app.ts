@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
+import { rejectNullBytes } from './middlewares/rejectNullBytes';
 import { createRequireAuth } from './middlewares/requireAuth';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes';
@@ -29,6 +30,7 @@ export function createApp({ corsOrigin, jwtSecret, secureCookies, checkDb }: App
   app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+  app.use(rejectNullBytes);
 
   // Routes publiques
   app.use('/api/health', createHealthRouter(checkDb));

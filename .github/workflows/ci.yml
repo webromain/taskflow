@@ -59,6 +59,7 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate -w backend
       - run: npm run test:integration
+      - run: npm run test:security
 
   e2e:
     name: Tests end-to-end (Playwright)

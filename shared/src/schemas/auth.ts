@@ -11,11 +11,18 @@ export const emailSchema = z
   .max(254, "L'adresse e-mail est trop longue")
   .pipe(z.email({ error: "Format d'adresse e-mail invalide" }));
 
+const utf8Length = (text: string) => new TextEncoder().encode(text).length;
+
 /** Règles de mot de passe (inscription, changement de mot de passe). */
 export const passwordSchema = z
   .string({ error: 'Le mot de passe est obligatoire' })
   .min(PASSWORD_MIN_LENGTH, `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères`)
   .max(PASSWORD_MAX_LENGTH, `Le mot de passe doit contenir au plus ${PASSWORD_MAX_LENGTH} caractères`)
+  // bcrypt compte en octets : « é » en vaut 2, un emoji 4. Au-delà, la fin serait ignorée en silence.
+  // Un texte trop long en caractères est déjà signalé par la règle précédente.
+  .refine((password) => password.length > PASSWORD_MAX_LENGTH || utf8Length(password) <= PASSWORD_MAX_LENGTH, {
+    message: `Le mot de passe est trop long (${PASSWORD_MAX_LENGTH} octets au plus : les accents et les emojis comptent double ou plus)`,
+  })
   .regex(/[A-Za-z]/, 'Le mot de passe doit contenir au moins une lettre')
   .regex(/[0-9]/, 'Le mot de passe doit contenir au moins un chiffre');
 

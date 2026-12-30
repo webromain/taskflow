@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --config vitest.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:security": "vitest run --config vitest.security.config.ts",
     "test:coverage": "vitest run --config vitest.config.ts --coverage",
     "prisma:generate": "prisma generate",
     "db:migrate": "dotenv run -q -f ../.env -- prisma migrate dev",
