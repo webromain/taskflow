@@ -40,6 +40,8 @@ npx playwright install chromium         # une seule fois
 npm run test:e2e                        # end-to-end (nécessite docker compose up)
 ```
 
+⚠️ `npm run test:e2e` recharge d'abord les données de démo (`e2e/global-setup.ts`) : la base de l'application lancée par docker compose est remise à zéro.
+
 Autres commandes : `npm run lint`, `npm run typecheck`, `npm run test:coverage -w backend`, `npx playwright show-report`.
 
 ## Base de données
