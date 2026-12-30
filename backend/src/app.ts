@@ -7,6 +7,7 @@ import { rejectNullBytes } from './middlewares/rejectNullBytes';
 import { createRequireAuth } from './middlewares/requireAuth';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes';
+import { docsRouter } from './modules/docs/docs.routes';
 import { createHealthRouter, type DbCheck } from './modules/health/health.routes';
 import { projectsRouter } from './modules/projects/projects.routes';
 import { tasksRouter } from './modules/tasks/tasks.routes';
@@ -34,6 +35,7 @@ export function createApp({ corsOrigin, jwtSecret, secureCookies, checkDb }: App
 
   // Routes publiques
   app.use('/api/health', createHealthRouter(checkDb));
+  app.use('/api/docs', docsRouter);
   app.use('/api/auth', createAuthRouter({ jwtSecret, secureCookies }));
 
   // Routes protégées (cookie de session obligatoire)

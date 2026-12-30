@@ -4,9 +4,9 @@ Application web de gestion et de suivi des tâches (projet M1 DEV1, tests logici
 
 - **Front** : React 19 + TypeScript (Vite, React Router, TanStack Query, Tailwind CSS)
 - **Back** : Node.js + TypeScript (Express 5, Prisma, PostgreSQL)
-- **Tests** : Vitest, Supertest, Playwright (+ k6 pour la performance, à venir)
+- **Tests** : Vitest, Supertest, Playwright, k6
 
-Le plan d'implémentation détaillé est dans [PLAN.md](PLAN.md).
+Le plan d'implémentation détaillé est dans [PLAN.md](PLAN.md), l'architecture dans [docs/architecture.md](docs/architecture.md), les routes de l'API dans [docs/api.md](docs/api.md).
 
 ## Prérequis
 
@@ -24,6 +24,7 @@ docker compose up --build
 | ---------- | ---------------------------------------------------- |
 | Front      | http://localhost:5173                                |
 | API        | http://localhost:4000/api/health                     |
+| Swagger    | http://localhost:4000/api/docs                       |
 | PostgreSQL | localhost:5433 (bases `taskflow` et `taskflow_test`) |
 
 Le code de `backend/src`, `frontend/src` et `shared/src` est monté dans les conteneurs : les modifications sont rechargées à chaud.
@@ -36,8 +37,10 @@ npm ci                                  # dépendances sur la machine hôte
 npm run prisma:generate -w backend
 npm run test:unit                       # unitaires back + front
 npm run test:integration                # intégration (base taskflow_test, nécessite le conteneur db)
+npm run test:security                   # sécurité (base taskflow_test, nécessite le conteneur db)
 npx playwright install chromium         # une seule fois
 npm run test:e2e                        # end-to-end (nécessite docker compose up)
+npm run test:perf                       # performance avec k6 (base dédiée, nécessite Docker et le conteneur db)
 ```
 
 ⚠️ `npm run test:e2e` recharge d'abord les données de démo (`e2e/global-setup.ts`) : la base de l'application lancée par docker compose est remise à zéro.
@@ -82,5 +85,5 @@ Les tests d'intégration refusent de s'exécuter si `DATABASE_URL_TEST` ne point
 ## Limites connues
 
 - Les images Docker sont des images de **développement** (serveurs en mode watch), pas de build de production pour l'instant.
-- `npm audit` signale des vulnérabilités dans des dépendances de la CLI Prisma (`effect`, `deepmerge-ts`), outil de développement non exécuté par l'API. Elles seront réévaluées lors du rapport qualité.
+- `npm audit` signale des vulnérabilités dans des dépendances de la CLI Prisma (`effect`, `deepmerge-ts`), outil de développement non exécuté par l'API. Voir le [rapport qualité](docs/rapport-qualite.md), risque RR-01.
 - npm 10 peut planter (`Cannot read properties of null (reading 'edgesOut')`) en ajoutant des paquets dans un workspace : utiliser `npx npm@11 install <paquet> -w <workspace>`, puis `npm ci`.
