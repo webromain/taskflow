@@ -1,10 +1,13 @@
 import { Router } from 'express';
+import { getAuthUser } from '../../middlewares/requireAuth';
+import { getDashboard } from './dashboard.service';
 
 /**
- * Propriétaire : Nicolas (Sprint 3). Monté sur /api/dashboard, PROTÉGÉ par requireAuth.
- * Voir docs/api.md §Tableau de bord, shared/src/schemas/dashboard.ts.
- * Utiliser accessibleTasksWhere(userId) (../tasks/task.access) pour rester cohérent avec /api/tasks.
+ * Propriétaire : Nicolas. Monté sur /api/dashboard, PROTÉGÉ par requireAuth.
+ * Voir docs/api.md §Tableau de bord et shared/src/schemas/dashboard.ts.
  */
 export const dashboardRouter = Router();
 
-// TODO GET /
+dashboardRouter.get('/', async (req, res) => {
+  res.json(await getDashboard(getAuthUser(req).id));
+});
