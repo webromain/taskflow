@@ -1,51 +1,85 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../../src/App';
-import { renderWithProviders } from '../utils';
+import { describe, expect, it } from 'vitest';
+import { jsonResponse } from '../utils';
+import { alice, mockApi, renderApp, session, unauthorized } from './auth/helpers';
+
+const asAlice = () => mockApi({ 'GET /api/auth/me': () => jsonResponse(session(alice)) });
 
 describe('App - routage et navigation', () => {
-  beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+  it.each([
+    ['/', 'Tableau de bord'],
+    ['/tasks', 'Tâches'],
+    ['/projects', 'Projets'],
+    ['/profile', /Mon profil/],
+  ])('connecté, la route %s est affichée et signalée dans la navigation', async (route, link) => {
+    asAlice();
+    renderApp(route);
+
+    expect(await screen.findByRole('link', { name: link })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('location')).toHaveTextContent(route);
   });
 
-  it("affiche la page d'accueil sur /", () => {
-    renderWithProviders(<App />);
+  it('sur /projects/:id, « Projets » est le seul lien surligné (barre et menu mobile)', async () => {
+    asAlice();
+    renderApp('/projects/abc');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
 
-    expect(screen.getByRole('heading', { level: 1, name: /Bienvenue sur TaskFlow/ })).toBeInTheDocument();
+    for (const name of ['Navigation principale', 'Navigation mobile']) {
+      const links = within(screen.getByRole('navigation', { name })).getAllByRole('link');
+      const active = links.filter((link) => link.getAttribute('aria-current') === 'page');
+      expect(active.map((link) => link.textContent)).toEqual(['Projets']);
+    }
   });
+
+  it.each(['/', '/tasks', '/projects', '/projects/abc', '/profile'])(
+    'non connecté, la route privée %s mène à la connexion',
+    async (route) => {
+      mockApi({ 'GET /api/auth/me': unauthorized });
+      renderApp(route);
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Connexion' }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it.each([
     ['/login', 'Connexion'],
     ['/register', 'Inscription'],
-    ['/tasks', 'Tâches'],
-    ['/projects', 'Projets'],
-    ['/projects/abc', 'Détail du projet'],
-    ['/profile', 'Mon profil'],
-  ])('la route %s affiche la page « %s »', (route, title) => {
-    renderWithProviders(<App />, { route });
+  ])('non connecté, la route %s affiche la page « %s »', async (route, title) => {
+    mockApi({ 'GET /api/auth/me': unauthorized });
+    renderApp(route);
 
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
   });
 
-  it('affiche une page 404 pour une route inconnue', () => {
-    renderWithProviders(<App />, { route: '/route/inconnue' });
+  it('affiche une page 404 pour une route inconnue, même sans session', async () => {
+    mockApi({ 'GET /api/auth/me': unauthorized });
+    renderApp('/route/inconnue');
 
     expect(screen.getByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour à l’accueil' })).toHaveAttribute('href', '/');
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/route/inconnue'),
+    );
   });
 
   it('ouvre et ferme le menu mobile', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<App />);
+    asAlice();
+    renderApp('/tasks');
 
-    const burger = screen.getByRole('button', { name: 'Ouvrir le menu' });
+    const burger = await screen.findByRole('button', { name: 'Ouvrir le menu' });
     expect(burger).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('navigation', { name: 'Navigation mobile' })).not.toBeInTheDocument();
 
     await user.click(burger);
     expect(screen.getByRole('navigation', { name: 'Navigation mobile' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Fermer le menu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Fermer le menu' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Fermer le menu' }));
     expect(screen.queryByRole('navigation', { name: 'Navigation mobile' })).not.toBeInTheDocument();
