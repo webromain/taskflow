@@ -32,8 +32,8 @@ const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+    <section className="rounded-2xl bg-white p-5 sm:p-7">
+      <h2 className="mb-5 text-xl font-bold tracking-[-0.02em]">{title}</h2>
       {children}
     </section>
   );
@@ -132,19 +132,21 @@ export default function ProfilePage() {
   if (!user) return null; // ProtectedRoute redirige déjà vers /login
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mon profil</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-[34px] leading-10 font-bold tracking-[-0.035em]">Mon profil</h1>
+        <p className="mt-1 text-sm text-ink-600">
           Membre depuis le {dateFormatter.format(new Date(user.createdAt))}
         </p>
       </div>
-      <Section title="Informations personnelles">
-        <IdentityForm user={user} />
-      </Section>
-      <Section title="Mot de passe">
-        <PasswordForm user={user} />
-      </Section>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <Section title="Informations personnelles">
+          <IdentityForm user={user} />
+        </Section>
+        <Section title="Mot de passe">
+          <PasswordForm user={user} />
+        </Section>
+      </div>
     </div>
   );
 }

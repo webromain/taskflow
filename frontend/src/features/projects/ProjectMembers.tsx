@@ -8,11 +8,19 @@ import {
 } from '@taskflow/shared';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, ConfirmDialog, FormField, Input, Select, useToast } from '../../components/ui';
+import {
+  Avatar,
+  Button,
+  ConfirmDialog,
+  FormField,
+  Input,
+  Select,
+  useToast,
+} from '../../components/ui';
 import { useAuth } from '../auth/authContext';
 import { fieldErrorsFrom, formatDueDate } from '../tasks/format';
 import { fieldErrorsFromZod, projectErrorMessage } from './format';
-import { RoleBadge } from './ProjectMeta';
+import { RoleLabel } from './ProjectMeta';
 import { useAddMember, useLeaveProject, useRemoveMember, useUpdateMemberRole } from './useProjects';
 
 const roleOptions = PROJECT_ROLES.map((r) => ({ value: r, label: PROJECT_ROLE_LABELS[r] }));
@@ -49,7 +57,7 @@ function AddMemberForm({ projectId }: { projectId: string }) {
       noValidate
       onSubmit={onSubmit}
       aria-label="Ajouter un membre"
-      className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-start"
+      className="flex flex-col gap-3 sm:flex-row sm:items-start"
     >
       <FormField label="Adresse e-mail" required error={errors.email} className="flex-1">
         {(field) => (
@@ -78,7 +86,7 @@ function AddMemberForm({ projectId }: { projectId: string }) {
           />
         )}
       </FormField>
-      <Button type="submit" loading={add.isPending} className="sm:mt-6">
+      <Button type="submit" loading={add.isPending} className="sm:mt-[26px]">
         Ajouter
       </Button>
     </form>
@@ -148,18 +156,12 @@ export function ProjectMembers({ project }: { project: ProjectDetailDto }) {
       {isAdmin && <AddMemberForm projectId={project.id} />}
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
+        <p role="alert" className="rounded-xl bg-late px-4 py-3 text-sm font-medium text-late-ink">
           {error}
         </p>
       )}
 
-      <ul
-        aria-label="Membres du projet"
-        className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm"
-      >
+      <ul aria-label="Membres du projet" className="divide-y divide-ink-100 rounded-2xl bg-white">
         {project.members.map((member) => {
           const isMe = member.userId === me?.id;
           const saving = updateRole.isPending && updateRole.variables.userId === member.userId;
@@ -167,22 +169,26 @@ export function ProjectMembers({ project }: { project: ProjectDetailDto }) {
             <li
               key={member.userId}
               aria-label={member.name}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 px-4 py-3.5 text-[13px] sm:px-5 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="min-w-0">
-                <p className="font-medium break-words text-slate-900">
-                  {member.name}
-                  {isMe && <span className="font-normal text-slate-500"> (vous)</span>}
-                </p>
-                <p className="text-sm break-all text-slate-600">{member.email}</p>
-                <p className="text-xs text-slate-500">
-                  Membre depuis le {formatDueDate(member.joinedAt.slice(0, 10))}
-                </p>
+              <div className="flex min-w-0 gap-3">
+                <Avatar name={member.name} />
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold break-words text-ink-900">
+                    {member.name}
+                    {isMe && <span className="font-normal text-ink-500"> (vous)</span>}
+                  </p>
+                  <p className="break-all text-ink-600">{member.email}</p>
+                  <p className="text-ink-500">
+                    Membre depuis le {formatDueDate(member.joinedAt.slice(0, 10))}
+                  </p>
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {isAdmin ? (
                   <div className="w-40">
                     <Select
+                      compact
                       aria-label={`Rôle de ${member.name}`}
                       options={roleOptions}
                       value={saving ? updateRole.variables.role : member.role}
@@ -191,28 +197,30 @@ export function ProjectMembers({ project }: { project: ProjectDetailDto }) {
                     />
                   </div>
                 ) : (
-                  <RoleBadge role={member.role} />
+                  <RoleLabel role={member.role} />
                 )}
-                {isMe ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setConfirmation({ type: 'leave', member })}
-                  >
-                    Quitter le projet
-                  </Button>
-                ) : (
-                  isAdmin && (
+                <div className="flex sm:w-36 sm:justify-end">
+                  {isMe ? (
                     <Button
-                      variant="ghost"
+                      variant="secondary"
                       size="sm"
-                      aria-label={`Retirer ${member.name}`}
-                      onClick={() => setConfirmation({ type: 'remove', member })}
+                      onClick={() => setConfirmation({ type: 'leave', member })}
                     >
-                      Retirer
+                      Quitter le projet
                     </Button>
-                  )
-                )}
+                  ) : (
+                    isAdmin && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Retirer ${member.name}`}
+                        onClick={() => setConfirmation({ type: 'remove', member })}
+                      >
+                        Retirer
+                      </Button>
+                    )
+                  )}
+                </div>
               </div>
             </li>
           );

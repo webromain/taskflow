@@ -17,7 +17,7 @@ export interface ModalProps {
   children?: ReactNode;
 }
 
-const widths = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' } as const;
+const widths = { sm: 'max-w-sm', md: 'max-w-[34rem]', lg: 'max-w-2xl' } as const;
 
 /**
  * Fenêtre modale accessible : role="dialog", aria-modal, titre relié, fermeture par Échap
@@ -86,7 +86,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
       <div
-        className="absolute inset-0 bg-slate-900/50"
+        className="absolute inset-0 bg-ink-900/50"
         aria-hidden
         data-testid="modal-backdrop"
         onClick={() => dismissible && onClose()}
@@ -98,12 +98,15 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cx(
-          'relative flex max-h-[90vh] w-full flex-col rounded-lg bg-white shadow-xl focus:outline-none',
+          'relative flex max-h-[90vh] w-full flex-col rounded-3xl bg-white shadow-2xl focus:outline-none',
           widths[size],
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-1">
+          <h2
+            id={titleId}
+            className="min-w-0 pt-0.5 text-xl font-bold tracking-[-0.02em] break-words text-ink-900"
+          >
             {title}
           </h2>
           {dismissible && (
@@ -111,7 +114,7 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Fermer"
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              className="-mt-1 -mr-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-brand-600"
             >
               <svg
                 width="20"
@@ -127,9 +130,9 @@ export function Modal({
             </button>
           )}
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-6 py-4">{children}</div>
         {footer && (
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-3 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 px-6 pt-2 pb-6 sm:flex-row sm:justify-end">
             {footer}
           </div>
         )}

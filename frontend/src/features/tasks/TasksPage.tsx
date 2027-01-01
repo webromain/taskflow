@@ -13,6 +13,7 @@ import {
 } from './taskFilters';
 import { TaskFormModal } from './TaskFormModal';
 import { TaskItem } from './TaskItem';
+import { TaskList } from './TaskList';
 import { useDeleteTask, useTaskList, useUpdateTask } from './useTasks';
 
 const PAGE_SIZE = 20;
@@ -68,29 +69,31 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tâches</h1>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[34px] leading-10 font-bold tracking-[-0.035em]">Tâches</h1>
           {data && (
-            <p className="text-sm text-slate-500" aria-live="polite">
+            <p className="mt-1 text-sm text-ink-600" aria-live="polite">
               {data.total} tâche{data.total > 1 ? 's' : ''}
               {hasFilters ? ' correspondant aux filtres' : ''}
             </p>
           )}
         </div>
-        <Button onClick={() => setForm({ mode: 'create' })}>Nouvelle tâche</Button>
+        <Button className="shrink-0" onClick={() => setForm({ mode: 'create' })}>
+          Nouvelle tâche
+        </Button>
       </div>
 
       <TaskFiltersBar filters={filters} onChange={onFiltersChange} onReset={resetFilters} />
 
       {list.isPending ? (
-        <div className="flex justify-center py-12 text-indigo-600">
+        <div className="flex justify-center py-12 text-ink-900">
           <Spinner size="lg" label="Chargement des tâches…" />
         </div>
       ) : list.isError ? (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-          <p className="font-medium text-red-800">Impossible de charger les tâches.</p>
-          <p className="mt-1 text-sm text-red-700">{errorMessage(list.error)}</p>
+        <div role="alert" className="rounded-2xl bg-late p-6">
+          <p className="font-bold text-late-ink">Impossible de charger les tâches.</p>
+          <p className="mt-1 text-sm text-late-ink">{errorMessage(list.error)}</p>
           <Button variant="secondary" className="mt-4" onClick={() => list.refetch()}>
             Réessayer
           </Button>
@@ -115,7 +118,7 @@ export default function TasksPage() {
         )
       ) : (
         <>
-          <ul aria-label="Liste des tâches" aria-busy={list.isFetching} className="space-y-3">
+          <TaskList label="Liste des tâches" busy={list.isFetching}>
             {data!.items.map((task) => (
               <TaskItem
                 key={task.id}
@@ -126,7 +129,7 @@ export default function TasksPage() {
                 onDelete={() => setToDelete(task)}
               />
             ))}
-          </ul>
+          </TaskList>
           {pageCount > 1 && (
             <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
               <Button
@@ -137,7 +140,7 @@ export default function TasksPage() {
               >
                 Précédent
               </Button>
-              <span className="text-sm text-slate-600">
+              <span className="text-sm text-ink-600">
                 Page {page} sur {pageCount}
               </span>
               <Button

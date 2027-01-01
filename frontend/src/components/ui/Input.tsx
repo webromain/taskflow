@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, Ref } from 'react';
+import { cx } from './cx';
 import { fieldClass } from './fieldStyles';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -12,7 +13,7 @@ export function Input({ invalid, className, type = 'text', ...props }: InputProp
     <input
       type={type}
       aria-invalid={invalid || props['aria-invalid'] || undefined}
-      className={fieldClass(invalid, className)}
+      className={fieldClass(invalid, cx('h-11 px-3.5 text-base sm:text-sm', className))}
       {...props}
     />
   );

@@ -1,9 +1,75 @@
 @import 'tailwindcss';
 
+/*
+ * Couleurs de TaskFlow.
+ * - ink : textes, fonds, boutons principaux (noir)
+ * - brand : contour de focus
+ * - todo / doing / done / late / soon : aplats qui portent TOUJOURS le même sens,
+ *   chacun avec sa couleur de texte (`-ink`)
+ * - project-* : couleur propre à un projet (voir ui/projectColor.ts), plus dense que les statuts
+ */
+@theme {
+  --color-ink-50: #f4f4f6;
+  --color-ink-100: #ebebef;
+  --color-ink-200: #dfdfe5;
+  --color-ink-300: #c8c8d1;
+  --color-ink-400: #8a8a96;
+  --color-ink-500: #62626e;
+  --color-ink-600: #4c4c57;
+  --color-ink-700: #383841;
+  --color-ink-800: #26262d;
+  --color-ink-900: #17171c;
+
+  --color-brand-200: #b9d0ff;
+  --color-brand-600: #1554c7;
+  --color-brand-700: #0f429f;
+
+  --color-todo: #bcdcff;
+  --color-todo-ink: #0b3566;
+  --color-doing: #ffdc6b;
+  --color-doing-ink: #4d3800;
+  --color-done: #aeeac2;
+  --color-done-ink: #0b4625;
+  --color-late: #ffd0d4;
+  --color-late-ink: #86101f;
+  --color-soon: #ffd6ad;
+  --color-soon-ink: #663000;
+
+  --color-red-50: #fff0f1;
+  --color-red-200: #ffd0d4;
+  --color-red-500: #d9394a;
+  --color-red-600: #c81e32;
+  --color-red-700: #a81527;
+  --color-red-800: #86101f;
+
+  --color-project-cobalt: #2f55c7;
+  --color-project-pine: #1c7549;
+  --color-project-magenta: #b3306b;
+  --color-project-violet: #6f42a8;
+  --color-project-ochre: #965800;
+  --color-project-teal: #0e7480;
+}
+
 :root {
   color-scheme: light;
+  accent-color: var(--color-ink-900);
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-ink-50 text-ink-900 antialiased;
+}
+
+/* Chevron dessiné : le natif change de taille et de position selon le navigateur. */
+@utility select-chevron {
+  appearance: none;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2317171c' stroke-width='1.75'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
 }

@@ -46,7 +46,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="text-sm text-slate-600">{message}</div>
+      <div className="text-sm text-ink-600">{message}</div>
     </Modal>
   );
 }

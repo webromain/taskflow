@@ -31,7 +31,7 @@ export default function RegisterPage() {
           <Link
             to="/login"
             state={location.state}
-            className="font-medium text-indigo-700 underline"
+            className="font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
           >
             Se connecter
           </Link>
