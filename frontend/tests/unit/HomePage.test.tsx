@@ -23,6 +23,8 @@ function makeTask(overrides: Partial<TaskDto> = {}): TaskDto {
     project: null,
     creator: alice,
     assignee: null,
+    canEdit: true,
+    canDelete: true,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
     ...overrides,
@@ -58,6 +60,7 @@ function stubStatefulApi() {
       task = { ...task, ...(JSON.parse(String(init.body)) as Partial<TaskDto>) };
       return jsonResponse(task);
     }
+    if (input === '/api/projects') return jsonResponse([]);
     if (input === '/api/dashboard') {
       const counts = { TODO: 0, IN_PROGRESS: 0, DONE: 0, [task.status]: 1 };
       return jsonResponse(makeDashboard({ counts }));

@@ -147,6 +147,8 @@ interface MemberDto { userId: string; name: string; email: string; role: 'ADMIN'
 | Supprimer | créateur | créateur, ADMIN |
 | Assigner à | soi-même uniquement | un **membre** du projet (sinon 400) |
 
+L'appartenance du responsable est vérifiée dans la même transaction que l'écriture, après un verrou partagé sur le projet : retirer ce membre au même moment ne peut pas laisser un non-membre responsable.
+
 **Filtres `GET /tasks`** (tous facultatifs, **combinés en ET**) :
 
 | Paramètre | Valeurs | Effet |
@@ -157,7 +159,7 @@ interface MemberDto { userId: string; name: string; email: string; role: 'ADMIN'
 | `assigneeId` | id \| `me` \| `none` | `none` = tâches sans responsable |
 | `dueFrom`, `dueTo` | `AAAA-MM-JJ` | bornes incluses, 400 si `dueFrom > dueTo` |
 | `overdue` | `true` \| `false` | en retard = échéance passée et statut ≠ DONE |
-| `q` | texte (100 caractères max) | recherche dans le titre, insensible à la casse |
+| `q` | texte (100 caractères max) | recherche dans le titre, insensible à la casse ; `%` et `_` sont cherchés tels quels |
 | `sort` | `dueDate`, `priority`, `createdAt`, `updatedAt`, préfixe `-` pour décroissant | défaut `-updatedAt`. Tâches sans échéance en dernier |
 | `page`, `pageSize` | 1… / 1 à 100 | défaut 1 / 20 |
 
@@ -170,6 +172,7 @@ interface TaskDto {
   isDueSoon: boolean;              // échéance dans les 3 prochains jours ET statut ≠ DONE
   project: { id: string; name: string } | null;
   creator: UserSummary; assignee: UserSummary | null;
+  canEdit: boolean; canDelete: boolean;   // droits de l'utilisateur connecté (tableau « Droits » ci-dessus)
   createdAt: string; updatedAt: string;   // updatedAt = date de dernière modification
 }
 interface Paginated<T> { items: T[]; total: number; page: number; pageSize: number }
@@ -189,14 +192,14 @@ Calculé sur le même périmètre que `GET /tasks`, avec `accessibleTasksWhere`.
 | Fonction | Fichier | Rôle |
 |---|---|---|
 | `overdueWhere(today)` / `dueSoonWhere(today)` | `task.query.ts` | conditions Prisma « en retard » / « échéance proche » |
-| `taskDtoInclude`, `toTaskDto(task, today)` | `task.dto.ts` | `include` Prisma et conversion en `TaskDto` |
+| `taskDtoInclude`, `toTaskDtos(tasks, today, userId)` | `task.dto.ts` | `include` Prisma et conversion en `TaskDto` (droits compris, une seule requête pour les rôles) |
 | `todayDateOnly()` | `task.rules.ts` | date du jour `AAAA-MM-JJ` (UTC) |
 
 ```ts
 const today = todayDateOnly();
 const where = { AND: [accessibleTasksWhere(userId), overdueWhere(today)] };
 const tasks = await prisma.task.findMany({ where, include: taskDtoInclude, orderBy: { dueDate: 'asc' } });
-const overdue = tasks.map((t) => toTaskDto(t, today));
+const overdue = await toTaskDtos(tasks, today, userId);
 ```
 
 ```ts

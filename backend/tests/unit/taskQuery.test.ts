@@ -80,6 +80,12 @@ describe('UT-TASK-FILTER : buildTaskWhere', () => {
     ]);
   });
 
+  it('UT-TASK-FILTER-10 : les jokers % et _ de q sont cherchés littéralement (AN-06)', () => {
+    expect(conditions(buildTaskWhere({ q: '100%_\\' }, USER, TODAY))).toEqual([
+      { title: { contains: '100\\%\\_\\\\', mode: 'insensitive' } },
+    ]);
+  });
+
   it('UT-TASK-FILTER-07 : une chaîne vide n’ajoute pas de filtre', () => {
     expect(buildTaskWhere({ q: '' }, USER, TODAY)).toEqual({ AND: [accessibleTasksWhere(USER)] });
   });

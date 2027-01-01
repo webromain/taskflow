@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { TaskQuery, TaskSort } from '@taskflow/shared';
 import { fromDateOnly } from '../../utils/serialize';
+import { escapeLike } from '../users/user.rules';
 import { accessibleTasksWhere } from './task.access';
 import { dueSoonLimit } from './task.rules';
 
@@ -63,7 +64,8 @@ export function buildTaskWhere(
   if (filters.overdue === true) and.push(overdueWhere(today));
   if (filters.overdue === false) and.push(notOverdueWhere(today));
 
-  if (filters.q) and.push({ title: { contains: filters.q, mode: 'insensitive' } });
+  // Les jokers de LIKE (% et _) sont échappés : « 100% » cherche littéralement « 100% » (AN-06).
+  if (filters.q) and.push({ title: { contains: escapeLike(filters.q), mode: 'insensitive' } });
 
   return { AND: and };
 }

@@ -5,7 +5,7 @@ import { makeTestApp } from '../helpers/app';
 const makeApp = (checkDb: () => Promise<boolean>) => makeTestApp({ checkDb });
 
 describe('GET /api/health (base simulée)', () => {
-  it('renvoie 200 et status "ok" quand la base répond', async () => {
+  it('UT-APP-01 : renvoie 200 et status "ok" quand la base répond', async () => {
     const res = await request(makeApp(async () => true)).get('/api/health');
 
     expect(res.status).toBe(200);
@@ -13,14 +13,14 @@ describe('GET /api/health (base simulée)', () => {
     expect(new Date(res.body.timestamp).toString()).not.toBe('Invalid Date');
   });
 
-  it('renvoie 503 et status "degraded" quand la base renvoie false', async () => {
+  it('UT-APP-02 : renvoie 503 et status "degraded" quand la base renvoie false', async () => {
     const res = await request(makeApp(async () => false)).get('/api/health');
 
     expect(res.status).toBe(503);
     expect(res.body).toMatchObject({ status: 'degraded', db: 'down' });
   });
 
-  it('renvoie 503 quand la vérification de la base lève une exception', async () => {
+  it('UT-APP-03 : renvoie 503 quand la vérification de la base lève une exception', async () => {
     const res = await request(
       makeApp(async () => {
         throw new Error('connexion refusée');
@@ -35,7 +35,7 @@ describe('GET /api/health (base simulée)', () => {
 describe('Configuration HTTP de base', () => {
   const app = makeApp(async () => true);
 
-  it('renvoie une erreur 404 JSON au format standard pour une route inconnue', async () => {
+  it('UT-APP-04 : renvoie une erreur 404 JSON au format standard pour une route inconnue', async () => {
     const res = await request(app).get('/api/nexiste-pas');
 
     expect(res.status).toBe(404);
@@ -44,7 +44,7 @@ describe('Configuration HTTP de base', () => {
     });
   });
 
-  it('ajoute les en-têtes de sécurité (helmet) et masque X-Powered-By', async () => {
+  it('UT-APP-05 : ajoute les en-têtes de sécurité (helmet) et masque X-Powered-By', async () => {
     const res = await request(app).get('/api/health');
 
     expect(res.headers['x-content-type-options']).toBe('nosniff');
@@ -52,14 +52,14 @@ describe('Configuration HTTP de base', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
-  it("autorise l'origine du front avec les cookies (CORS)", async () => {
+  it("UT-APP-06 : autorise l'origine du front avec les cookies (CORS)", async () => {
     const res = await request(app).get('/api/health').set('Origin', 'http://localhost:5173');
 
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     expect(res.headers['access-control-allow-credentials']).toBe('true');
   });
 
-  it("n'autorise pas une origine étrangère (CORS)", async () => {
+  it("UT-APP-07 : n'autorise pas une origine étrangère (CORS)", async () => {
     const res = await request(app).get('/api/health').set('Origin', 'http://evil.example');
 
     expect(res.headers['access-control-allow-origin']).not.toBe('http://evil.example');

@@ -10,10 +10,11 @@ import {
 import { useEffect, useState } from 'react';
 import { Button, cx, FormField, Input, Select } from '../../components/ui';
 import { countActiveFilters, type TaskFilters } from './taskFilters';
+import { useMyProjects, useProjectMembers } from './useAssignment';
 
 const statusOptions = TASK_STATUSES.map((s) => ({ value: s, label: TASK_STATUS_LABELS[s] }));
 const priorityOptions = TASK_PRIORITIES.map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p] }));
-const assigneeOptions = [
+const baseAssigneeOptions = [
   { value: 'me', label: 'Moi' },
   { value: 'none', label: 'Personne' },
 ];
@@ -54,6 +55,21 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
   }, [search, filters.q, onChange]);
 
   const active = countActiveFilters(filters);
+  const projects = useMyProjects();
+  const members = useProjectMembers(filters.projectId);
+  const projectOptions = (projects.data ?? []).map((p) => ({ value: p.id, label: p.name }));
+  // Un projet choisi : on peut filtrer sur chacun de ses membres.
+  const assigneeOptions = [
+    ...baseAssigneeOptions,
+    ...(members.data ?? []).map((m) => ({ value: m.userId, label: m.name })),
+  ];
+  // Lien partagé avec un id de projet inconnu de la liste : on l'affiche quand même.
+  if (filters.projectId && !projectOptions.some((o) => o.value === filters.projectId)) {
+    projectOptions.push({ value: filters.projectId, label: 'Projet sélectionné' });
+  }
+  if (filters.assigneeId && !assigneeOptions.some((o) => o.value === filters.assigneeId)) {
+    assigneeOptions.push({ value: filters.assigneeId, label: 'Responsable sélectionné' });
+  }
   // Sur mobile, les filtres avancés sont repliés pour laisser la place à la liste.
   const [expanded, setExpanded] = useState(false);
 
@@ -115,17 +131,32 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
             />
           )}
         </FormField>
+        <FormField label="Projet">
+          {(field) => (
+            <Select
+              {...field}
+              options={projectOptions}
+              placeholder="Tous les projets"
+              value={filters.projectId ?? ''}
+              onChange={(e) => {
+                const projectId = e.target.value || undefined;
+                // Un responsable propre à l'ancien projet n'a plus de sens.
+                const keepAssignee = filters.assigneeId === 'me' || filters.assigneeId === 'none';
+                onChange({
+                  projectId,
+                  ...(keepAssignee ? {} : { assigneeId: undefined }),
+                });
+              }}
+            />
+          )}
+        </FormField>
         <FormField label="Responsable">
           {(field) => (
             <Select
               {...field}
               options={assigneeOptions}
               placeholder="Tout le monde"
-              value={
-                filters.assigneeId === 'me' || filters.assigneeId === 'none'
-                  ? filters.assigneeId
-                  : ''
-              }
+              value={filters.assigneeId ?? ''}
               onChange={(e) => onChange({ assigneeId: e.target.value || undefined })}
             />
           )}

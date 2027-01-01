@@ -469,3 +469,92 @@ describe('IT-TASK : liste, filtres, tri, pagination (GET /api/tasks)', () => {
     expect(statuses).toEqual([400, 400, 400, 400, 400, 400]);
   });
 });
+
+describe('IT-TASK : droits renvoyés, recherche littérale, accès simultanés', () => {
+  it('IT-TASK-27 : canEdit / canDelete reflètent les droits de l’utilisateur connecté', async () => {
+    const [alice, bob, chloe] = await Promise.all([createUser(), createUser(), createUser()]);
+    const project = await createProject(alice); // alice ADMIN
+    await Promise.all([addMember(project, bob), addMember(project, chloe)]);
+    await createTask(chloe, { title: 'De Chloé', projectId: project.id });
+    await createTask(chloe, { title: 'Pour Bob', projectId: project.id, assigneeId: bob.id });
+
+    const rights = async (user: User) =>
+      Object.fromEntries(
+        (
+          (await (await as(user)).get('/api/tasks?sort=createdAt')).body as { items: TaskDto[] }
+        ).items.map((t) => [t.title, { canEdit: t.canEdit, canDelete: t.canDelete }]),
+      );
+
+    // Admin : tout ; créatrice : tout ; responsable : modifier seulement ; simple membre : rien
+    expect(await rights(alice)).toEqual({
+      'De Chloé': { canEdit: true, canDelete: true },
+      'Pour Bob': { canEdit: true, canDelete: true },
+    });
+    expect(await rights(bob)).toEqual({
+      'De Chloé': { canEdit: false, canDelete: false },
+      'Pour Bob': { canEdit: true, canDelete: false },
+    });
+    expect(await rights(chloe)).toEqual({
+      'De Chloé': { canEdit: true, canDelete: true },
+      'Pour Bob': { canEdit: true, canDelete: true },
+    });
+  });
+
+  it('IT-TASK-28 : les droits sont aussi renvoyés par POST, GET /:id, PATCH et le tableau de bord', async () => {
+    const alice = await createUser();
+    const api = await as(alice);
+    const created = await api.post('/api/tasks', { title: 'X', dueDate: daysFromToday(-1) });
+    expect(created.body).toMatchObject({ canEdit: true, canDelete: true });
+    const id = (created.body as TaskDto).id;
+
+    expect((await api.get(`/api/tasks/${id}`)).body).toMatchObject({
+      canEdit: true,
+      canDelete: true,
+    });
+    expect((await api.patch(`/api/tasks/${id}`, { title: 'Y' })).body).toMatchObject({
+      canEdit: true,
+      canDelete: true,
+    });
+    const dashboard = await api.get('/api/dashboard');
+    expect(dashboard.body.overdue[0]).toMatchObject({ title: 'Y', canEdit: true, canDelete: true });
+  });
+
+  it('IT-TASK-29 : rechercher « % » ou « _ » ne renvoie que les titres qui les contiennent (AN-06)', async () => {
+    const alice = await createUser();
+    await Promise.all([
+      createTask(alice, { title: 'Remise de 10 %' }),
+      createTask(alice, { title: 'fichier_final' }),
+      createTask(alice, { title: 'Sans joker' }),
+    ]);
+    const api = await as(alice);
+
+    expect(titles((await api.get('/api/tasks?q=%25')).body)).toEqual(['Remise de 10 %']);
+    expect(titles((await api.get('/api/tasks?q=_')).body)).toEqual(['fichier_final']);
+  });
+
+  it('IT-TASK-30 : assigner un membre pendant son retrait ne laisse jamais un non-membre responsable (AN-07)', async () => {
+    const alice = await createUser();
+    const project = await createProject(alice);
+    const api = await as(alice);
+
+    for (let i = 0; i < 8; i++) {
+      const bob = await createUser();
+      await addMember(project, bob);
+      // Les deux requêtes partent en même temps : l'une ou l'autre peut passer la première.
+      const [assign] = await Promise.all([
+        api.post('/api/tasks', { title: `Course ${i}`, projectId: project.id, assigneeId: bob.id }),
+        api.delete(`/api/projects/${project.id}/members/${bob.id}`),
+      ]);
+      expect([201, 400]).toContain(assign.status);
+    }
+
+    const orphans = await prisma.task.count({
+      where: {
+        projectId: project.id,
+        assigneeId: { not: null },
+        assignee: { memberships: { none: { projectId: project.id } } },
+      },
+    });
+    expect(orphans).toBe(0);
+  });
+});

@@ -12,15 +12,21 @@ describe('App - routage et navigation', () => {
     ['/tasks', 'Tâches'],
     ['/projects', 'Projets'],
     ['/profile', /Mon profil/],
-  ])('connecté, la route %s est affichée et signalée dans la navigation', async (route, link) => {
-    asAlice();
-    renderApp(route);
+  ])(
+    'UT-FRONT-APP-01 : connecté, la route %s est affichée et signalée dans la navigation',
+    async (route, link) => {
+      asAlice();
+      renderApp(route);
 
-    expect(await screen.findByRole('link', { name: link })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('location')).toHaveTextContent(route);
-  });
+      expect(await screen.findByRole('link', { name: link })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(screen.getByTestId('location')).toHaveTextContent(route);
+    },
+  );
 
-  it('sur /projects/:id, « Projets » est le seul lien surligné (barre et menu mobile)', async () => {
+  it('UT-FRONT-APP-02 : sur /projects/:id, « Projets » est le seul lien surligné (barre et menu mobile)', async () => {
     asAlice();
     renderApp('/projects/abc');
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }));
@@ -33,7 +39,7 @@ describe('App - routage et navigation', () => {
   });
 
   it.each(['/', '/tasks', '/projects', '/projects/abc', '/profile'])(
-    'non connecté, la route privée %s mène à la connexion',
+    'UT-FRONT-APP-03 : non connecté, la route privée %s mène à la connexion',
     async (route) => {
       mockApi({ 'GET /api/auth/me': unauthorized });
       renderApp(route);
@@ -47,14 +53,14 @@ describe('App - routage et navigation', () => {
   it.each([
     ['/login', 'Connexion'],
     ['/register', 'Inscription'],
-  ])('non connecté, la route %s affiche la page « %s »', async (route, title) => {
+  ])('UT-FRONT-APP-04 : non connecté, la route %s affiche la page « %s »', async (route, title) => {
     mockApi({ 'GET /api/auth/me': unauthorized });
     renderApp(route);
 
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
   });
 
-  it('affiche une page 404 pour une route inconnue, même sans session', async () => {
+  it('UT-FRONT-APP-05 : affiche une page 404 pour une route inconnue, même sans session', async () => {
     mockApi({ 'GET /api/auth/me': unauthorized });
     renderApp('/route/inconnue');
 
@@ -65,7 +71,7 @@ describe('App - routage et navigation', () => {
     );
   });
 
-  it('ouvre et ferme le menu mobile', async () => {
+  it('UT-FRONT-APP-06 : ouvre et ferme le menu mobile', async () => {
     const user = userEvent.setup();
     asAlice();
     renderApp('/tasks');

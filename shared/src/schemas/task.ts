@@ -111,6 +111,9 @@ export interface TaskDto {
   project: { id: string; name: string } | null;
   creator: UserSummary;
   assignee: UserSummary | null;
+  /** Droits de l'utilisateur connecté, calculés par le serveur : l'interface masque les actions interdites. */
+  canEdit: boolean;
+  canDelete: boolean;
   createdAt: string;
   updatedAt: string;
 }

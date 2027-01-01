@@ -156,6 +156,7 @@ export default function TasksPage() {
       <TaskFormModal
         open={form.mode !== 'closed'}
         task={form.mode === 'edit' ? form.task : undefined}
+        defaultProjectId={filters.projectId}
         onClose={() => setForm({ mode: 'closed' })}
       />
       <ConfirmDialog
