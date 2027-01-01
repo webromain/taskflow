@@ -6,7 +6,28 @@ Application web de gestion et de suivi des tâches (projet M1 DEV1, tests logici
 - **Back** : Node.js + TypeScript (Express 5, Prisma, PostgreSQL)
 - **Tests** : Vitest, Supertest, Playwright, k6
 
-Le plan d'implémentation détaillé est dans [PLAN.md](PLAN.md), l'architecture dans [docs/architecture.md](docs/architecture.md), les routes de l'API dans [docs/api.md](docs/api.md).
+Dépôt : https://github.com/webromain/taskflow
+
+## Fonctionnalités
+
+- Comptes : inscription, connexion (session par cookie httpOnly), profil, déconnexion
+- Tâches : création, modification, changement de statut, suppression avec confirmation ; tâches personnelles ou de projet, **attribuées à un membre**
+- Recherche et filtres combinés (statut, priorité, projet, responsable, échéances, en retard), tri, pagination ; filtres gardés dans l'URL
+- Projets : création, membres ajoutés par e-mail, rôles administrateur / membre
+- Tableau de bord : compteurs par statut, tâches en retard et à échéance proche
+- Affichage adapté au mobile, messages d'erreur sur chaque page
+
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [docs/cahier-de-tests.md](docs/cahier-de-tests.md) | Cahier de tests : les 482 cas (unitaires, intégration, sécurité, E2E, performance) avec leur statut |
+| [docs/fiches-de-tests/](docs/fiches-de-tests/README.md) | Preuves d'exécution : résultats, couverture, scénarios E2E détaillés, captures |
+| [docs/rapport-qualite.md](docs/rapport-qualite.md) | Rapport de synthèse qualité : stratégie, résultats, anomalies, risques résiduels |
+| [perf/RESULTATS.md](perf/RESULTATS.md) | Résultats et analyse des tests de performance |
+| [docs/architecture.md](docs/architecture.md) | Architecture, modèle de données, règles d'accès, sécurité |
+| [docs/api.md](docs/api.md) et Swagger (`/api/docs`) | Routes de l'API |
+| [PLAN.md](PLAN.md), [docs/REPARTITION.md](docs/REPARTITION.md) | Plan d'implémentation et répartition du travail |
 
 ## Prérequis
 
@@ -41,11 +62,22 @@ npm run test:security                   # sécurité (base taskflow_test, néces
 npx playwright install chromium         # une seule fois
 npm run test:e2e                        # end-to-end (nécessite docker compose up)
 npm run test:perf                       # performance avec k6 (base dédiée, nécessite Docker et le conteneur db)
+npm run docs:tests                      # régénère le cahier de tests à partir des derniers rapports
 ```
+
+| Catégorie | Cas | Dernier résultat |
+| --- | --- | --- |
+| Unitaires | 280 cas, 364 exécutions | ✅ toutes réussies |
+| Intégration | 137 cas, 152 exécutions | ✅ toutes réussies |
+| Sécurité | 29 | ✅ tous réussis |
+| End-to-end | 24 scénarios, sur ordinateur et mobile | ✅ 46 réussis, 2 réservés au mobile |
+| Performance | 12 scénarios k6 | ✅ 12 conformes |
+
+Couverture des lignes : 99,6 % (backend, unitaires + intégration : `npm run test:coverage:complete -w backend`), 93,8 % (frontend). Le détail de chaque cas est dans le [cahier de tests](docs/cahier-de-tests.md), et la production des rapports dans les [fiches de tests](docs/fiches-de-tests/README.md).
 
 ⚠️ `npm run test:e2e` recharge d'abord les données de démo (`e2e/global-setup.ts`) : la base de l'application lancée par docker compose est remise à zéro.
 
-Autres commandes : `npm run lint`, `npm run typecheck`, `npm run test:coverage -w backend`, `npx playwright show-report`.
+Autres commandes : `npm run lint`, `npm run typecheck`, `npm run test:coverage -w backend`, `npm run test:coverage -w frontend`, `npx playwright show-report`.
 
 ## Base de données
 
@@ -70,10 +102,12 @@ Vide la base de dev puis crée 4 comptes, 3 projets et 19 tâches. Les échéanc
 ## Structure
 
 ```
-shared/     constantes et schémas zod partagés front/back
-backend/    API Express (src/, prisma/, tests/unit, tests/integration)
+shared/     constantes et schémas zod partagés front/back (+ tests unitaires)
+backend/    API Express (src/, prisma/, tests/unit, tests/integration, tests/security)
 frontend/   application React (src/, tests/unit)
 e2e/        tests Playwright
+perf/       tests de performance k6 et leurs résultats
+docs/       cahier et fiches de tests, rapport qualité, architecture, API
 docker/     scripts d'initialisation PostgreSQL
 ```
 

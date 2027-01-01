@@ -452,7 +452,8 @@ const couverture = (dossier: string) => {
   if (!fs.existsSync(p)) return null;
   const t = (JSON.parse(fs.readFileSync(p, 'utf8')) as { total: Record<string, { pct: number }> })
     .total;
-  return `${t.lines!.pct} % | ${t.branches!.pct} % | ${t.functions!.pct} % | ${t.statements!.pct} %`;
+  const pct = (m: string) => `${t[m]!.pct.toLocaleString('fr-FR')} %`;
+  return `${pct('lines')} | ${pct('branches')} | ${pct('functions')} | ${pct('statements')}`;
 };
 const parPaquet = (paquet: string) =>
   compter(parCategorie('Unitaires').filter((c) => c.paquet === paquet));

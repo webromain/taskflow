@@ -1,21 +1,21 @@
 # Rapport de synthèse qualité
 
-> Mesures du 30 décembre 2026, branche `feat/docs-quality`, qui réunit toutes les fonctionnalités.
-> Chaque chiffre vient d'une exécution réelle ; les commandes sont en section 3.
+> Mesures du 1er janvier 2027, branche `feat/finitions` (tout `main` + corrections AN-05 à AN-08 et AN-10) ; performance : 30 décembre 2026.
+> Chaque chiffre vient d'une exécution réelle ; les commandes sont en section 3. Détail de chaque cas : [cahier de tests](cahier-de-tests.md) ; preuves et captures : [fiches de tests](fiches-de-tests/README.md).
 
 ## 1. Synthèse
 
 | Catégorie | Cas exécutés | Réussis | Échoués |
 | --- | --- | --- | --- |
-| Unitaires | 359 | 359 | 0 |
-| Intégration | 148 | 148 | 0 |
-| End-to-end | 32 | 32 | 0 |
+| Unitaires | 364 | 364 | 0 |
+| Intégration | 152 | 152 | 0 |
+| End-to-end | 46 | 46 | 0 |
 | Sécurité | 29 | 29 | 0 |
 | Performance | 12 | 12 | 0 |
 
-Couverture des lignes : **99,58 %** côté backend (tests unitaires et d'intégration réunis), **94,02 %** côté frontend.
+Couverture des lignes : **99,59 %** côté backend (tests unitaires et d'intégration réunis), **93,78 %** côté frontend.
 
-**Conclusion générale :** l'application est utilisable et ses règles d'accès sont solides. Aucune anomalie bloquante n'est ouverte. **Une anomalie majeure le reste : aucun écran ne permet d'attribuer une tâche à un membre, ni de filtrer librement par projet ou par responsable** (AN-05). Les tests ont permis de trouver et de corriger quatre anomalies avant la livraison.
+**Conclusion générale :** l'application est utilisable et ses règles d'accès sont solides. Aucune anomalie bloquante ni majeure n'est ouverte : l'attribution d'une tâche à un membre et les filtres par projet et par responsable (AN-05) sont livrés. Les tests ont permis de trouver et de corriger neuf anomalies avant la livraison ; une anomalie mineure reste ouverte (AN-09).
 
 ## 2. Stratégie de test
 
@@ -47,22 +47,24 @@ Non couvert : les étiquettes et les commentaires (tables présentes en base, ma
 | Paquet | Commande | Résultat |
 | --- | --- | --- |
 | `shared` | `npm run test:unit -w shared` | 41 réussis |
-| `backend` | `npm run test:unit -w backend` | 140 réussis |
-| `frontend` | `npm run test:unit -w frontend` | 178 réussis |
-| `backend`, avec PostgreSQL | `npm run test:integration` | 148 réussis |
+| `backend` | `npm run test:unit -w backend` | 141 réussis |
+| `frontend` | `npm run test:unit -w frontend` | 182 réussis |
+| `backend`, avec PostgreSQL | `npm run test:integration` | 152 réussis |
 
 | Couverture | Lignes | Branches | Fonctions |
 | --- | --- | --- | --- |
-| Backend (unitaires + intégration) | 99,58 % | 96,81 % | 100 % |
-| Frontend (unitaires) | 94,02 % | 91,08 % | 91,1 % |
+| Backend (unitaires + intégration) | 99,59 % | 96,52 % | 100 % |
+| Frontend (unitaires) | 93,78 % | 91,18 % | 91,27 % |
 
-L'objectif était de 80 %. La couverture mesure les lignes exécutées, pas la qualité des vérifications : elle ne prouve pas à elle seule l'absence de défaut. `npm run test:coverage -w backend` seul affiche un chiffre plus bas, car les services ne sont exécutés que par les tests d'intégration. Le chiffre réuni a été obtenu en lançant les deux suites ensemble, avec une configuration temporaire qui n'est pas dans le dépôt.
+L'objectif était de 80 %. La couverture mesure les lignes exécutées, pas la qualité des vérifications : elle ne prouve pas à elle seule l'absence de défaut. `npm run test:coverage -w backend` seul affiche un chiffre plus bas, car les services ne sont exécutés que par les tests d'intégration. Le chiffre réuni s'obtient avec `npm run test:coverage:complete -w backend`, qui lance les deux suites ensemble.
 
 ### Tests end-to-end
 
-`npm run test:e2e` : 32 exécutions réussies sur ordinateur et mobile, 2 ignorées car réservées au mobile. Elles correspondent à 17 scénarios : 3 sur le démarrage et la navigation, 14 sur la page Tâches.
+`npm run test:e2e` : 46 exécutions réussies sur ordinateur et mobile, 2 ignorées car réservées au mobile, stables sur trois exécutions consécutives. Elles correspondent à 24 scénarios : 3 sur le démarrage et la navigation, 14 sur la page Tâches, 7 sur les comptes, le profil, les projets et leurs membres, l'attribution d'une tâche et le tableau de bord. Toutes les connexions passent par le vrai formulaire. Étapes et captures : [fiche E2E](fiches-de-tests/e2e.md).
 
-**Limite :** ces scénarios couvrent surtout les tâches. L'inscription passe par le vrai formulaire, mais le profil, les projets et le tableau de bord n'ont pas de scénario E2E enregistré. Ils sont couverts par les tests unitaires et d'intégration, et ont été vérifiés dans un navigateur au moment de leur livraison (parcours à deux utilisateurs : création d'un projet, ajout d'un membre, départ, suppression).
+L'affichage mobile et les messages d'erreur de chaque page ont en plus été vérifiés dans un navigateur, API en panne comprise : [fiche de vérification](fiches-de-tests/verification-manuelle.md).
+
+**Limite :** un seul navigateur (Chromium) est testé.
 
 ### Tests de sécurité
 
@@ -103,20 +105,20 @@ La connexion a le moins de marge. Le chargement des pages (Lighthouse, prévu da
 | AN-01 | Majeure | Un mot de passe de plus de 72 octets (accents, emojis) était tronqué sans prévenir : sa fin ne comptait pas | Limite vérifiée en octets, avec un message clair | SEC-29 |
 | AN-02 | Mineure | Un octet nul dans une requête provoquait une erreur 500 | Refusé avec une erreur 400 | SEC-21, SEC-22 |
 | AN-03 | Mineure | Une URL mal encodée provoquait une erreur 500 | Refusée avec une erreur 400 | SEC-23 |
-| AN-04 | Mineure | Le menu « Projets » n'était pas surligné sur la page d'un projet | Lien actif sur toutes les pages du projet | `App.test.tsx` |
+| AN-04 | Mineure | Le menu « Projets » n'était pas surligné sur la page d'un projet | Lien actif sur toutes les pages du projet | UT-FRONT-APP-02 |
+| AN-05 | Majeure | Le formulaire de tâche n'avait ni « Projet » ni « Responsable » : aucun écran ne permettait d'attribuer une tâche, ni de filtrer par projet ou par un membre | Champs « Projet » (projets de l'utilisateur) et « Responsable » (membres du projet, ou le créateur pour une tâche personnelle) ; filtres « Projet » et « Responsable » (tous les membres du projet choisi) | UT-FRONT-ASSIGN-01 à 03, E2E-19 |
+| AN-06 | Mineure | La recherche interprétait `%` et `_` comme des jokers : chercher `%` renvoyait toutes les tâches | Jokers échappés, comme dans la recherche d'utilisateurs | UT-TASK-FILTER-10, IT-TASK-29 |
+| AN-07 | Mineure | Un membre retiré d'un projet à l'instant où on lui assignait une tâche pouvait en rester responsable | Vérification et écriture dans une même transaction, après un verrou partagé sur le projet que le retrait d'un membre verrouille aussi | IT-TASK-30 |
+| AN-08 | Mineure | Sur mobile, une notification pouvait recouvrir les boutons d'une fenêtre | Notifications en haut de l'écran sur mobile | [vérification manuelle](fiches-de-tests/verification-manuelle.md) |
+| AN-10 | Mineure | « Modifier » et « Supprimer » s'affichaient même sans le droit correspondant (le serveur refusait bien l'action) | L'API renvoie `canEdit` et `canDelete` pour chaque tâche ; l'interface masque les actions interdites | IT-TASK-27, IT-TASK-28, UT-FRONT-ASSIGN-04, E2E-20 |
 
 ### Ouvertes
 
 | ID | Criticité | Anomalie | Contournement ou piste |
 | --- | --- | --- | --- |
-| AN-05 | **Majeure** | Le sujet demande d'attribuer une tâche à un membre et de filtrer par projet et par responsable. Le formulaire de tâche n'a ni champ « Projet » ni champ « Responsable » ; la page Tâches n'a pas de choix du projet, et son filtre « Responsable » se limite à « Moi » et « Personne » | L'API gère déjà ces cas. Une tâche de projet se crée depuis la page du projet, qui propose aussi un lien vers ses tâches filtrées. **Rien ne permet d'attribuer une tâche depuis l'interface** |
-| AN-06 | Mineure | La recherche interprète `%` et `_` comme des jokers : chercher `%` renvoie toutes les tâches. Aucune donnée d'autrui n'est exposée | Échapper ces caractères dans `task.query.ts`, comme le fait déjà la recherche d'utilisateurs |
-| AN-07 | Mineure | Si un membre est retiré d'un projet à l'instant où on lui assigne une tâche, il peut en rester responsable | Vérifier et écrire dans la même transaction (`task.service.ts`) |
-| AN-08 | Mineure | Sur mobile, une notification peut recouvrir les boutons d'une fenêtre ouverte | Fermer la notification, ou la placer en haut de l'écran |
 | AN-09 | Mineure | « Tout voir » des échéances proches montre aussi les tâches terminées de la période | Ajouter à l'API un filtre qui exclut un statut |
-| AN-10 | Mineure | Les boutons « Modifier » et « Supprimer » s'affichent même sans le droit correspondant. Le serveur refuse bien l'action (403) | Masquer les boutons selon les droits |
 
-AN-05 à AN-08 et AN-10 concernent la page Tâches et le kit d'interface. AN-07 a été trouvée par relecture du code et n'a pas été reproduite.
+AN-07 a été trouvée par relecture du code : IT-TASK-30 lance l'attribution et le retrait en même temps, à plusieurs reprises, et vérifie qu'aucun non-membre ne reste responsable.
 
 ## 5. Risques résiduels
 
@@ -133,6 +135,6 @@ Une personne qui quitte un projet garde l'accès aux tâches qu'elle y a créée
 
 ## 6. Suite recommandée
 
-1. Corriger AN-05 avant le rendu : c'est la seule anomalie ouverte qui touche une exigence explicite du sujet.
-2. Corriger AN-06, rapide et sans risque.
-3. Ajouter des scénarios E2E sur les comptes, les projets et le tableau de bord.
+1. Corriger AN-09, la dernière anomalie ouverte.
+2. Tester l'interface sur Firefox et Safari.
+3. Mesurer le chargement des pages (Lighthouse), prévu dans le plan et non réalisé.

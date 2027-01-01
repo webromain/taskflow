@@ -42,30 +42,30 @@ Chacun fait ses fonctionnalités **en entier** (back + front + tests). Les bases
 ## Romain : interface, tâches, filtres · tests E2E et cahier de tests
 
 **Sprint 1 (10 → 15 déc.) : kit d'interface et tâches côté back**
-- [ ] Composants dans `frontend/src/components/ui/` : `Button`, `Input`, `Select`, `Textarea`, `FormField`, `Modal`, `ConfirmDialog`, `Toast`, `Badge`, `EmptyState`, `Spinner` (avec tests)
-- [ ] `isOverdue()`, `isDueSoon()`, droits sur les tâches (`canView`, `canEdit`, `canDelete`) + tests unitaires
-- [ ] Back : CRUD `/tasks` + tests d'intégration
+- [x] Composants dans `frontend/src/components/ui/` : `Button`, `Input`, `Select`, `Textarea`, `FormField`, `Modal`, `ConfirmDialog`, `Toast`, `Badge`, `EmptyState`, `Spinner` (avec tests)
+- [x] `isOverdue()`, `isDueSoon()`, droits sur les tâches (`canView`, `canEdit`, `canDelete`) + tests unitaires
+- [x] Back : CRUD `/tasks` + tests d'intégration
 
 **Sprint 2 (16 → 21 déc.) : tâches côté front et filtres**
-- [ ] Front : liste des tâches, formulaire de création et de modification, changement de statut, suppression avec confirmation, badge « En retard »
-- [ ] Back : filtres combinés, recherche `q`, tri, pagination sur `GET /tasks`
-- [ ] Front : barre de filtres gardée dans l'URL, recherche, message quand aucune tâche ne correspond
+- [x] Front : liste des tâches, formulaire de création et de modification, changement de statut, suppression avec confirmation, badge « En retard »
+- [x] Back : filtres combinés, recherche `q`, tri, pagination sur `GET /tasks`
+- [x] Front : barre de filtres gardée dans l'URL, recherche, message quand aucune tâche ne correspond
 
 **Sprint 3 (22 → 27 déc.) : E2E + finitions**
-- [ ] Jeu de données de démo (`backend/prisma/seed.ts`)
-- [ ] **Au moins 10 tests E2E** avec Playwright dans `e2e/`
-- [ ] Affichage mobile et messages d'erreur sur toutes les pages
+- [x] Jeu de données de démo (`backend/prisma/seed.ts`)
+- [x] **Au moins 10 tests E2E** avec Playwright dans `e2e/`
+- [x] Affichage mobile et messages d'erreur sur toutes les pages
 
 **Sprint 4 (28 déc. → 1er janv.) : cahier de tests**
-- [ ] Cahier de tests complet (toutes les catégories)
-- [ ] Fiches de tests avec captures et rapports
-- [ ] README final + vérification sur un clone neuf
+- [x] Cahier de tests complet (toutes les catégories)
+- [x] Fiches de tests avec captures et rapports
+- [x] README final + vérification sur un clone neuf
 
 ---
 
 ## Ensemble
 
-- [ ] **Romain, tout de suite :** cloner le dépôt, `cp .env.example .env`, `docker compose up --build`, et protéger la branche `main` sur GitHub
+- [x] **Romain, tout de suite :** cloner le dépôt, `cp .env.example .env`, `docker compose up --build`, et protéger la branche `main` sur GitHub
 - [ ] **Avant de commencer :** relire ensemble `shared/src/schemas/` et `docs/api.md`, puis corriger ce qui ne vous convient pas
 - [ ] **Samedi 2 janvier :** relecture croisée de tous les livrables et dernière exécution de tous les tests
 

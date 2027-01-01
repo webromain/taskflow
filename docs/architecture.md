@@ -212,7 +212,8 @@ sequenceDiagram
 
 - **404 plutôt que 403** quand la ressource n'est pas visible : la réponse est la même que si elle n'existait pas. Le 403 est réservé aux ressources visibles.
 - **Un seul périmètre de visibilité :** `accessibleTasksWhere()` est utilisé par la liste des tâches et par le tableau de bord, qui ne peuvent donc pas se contredire.
-- **Un responsable est toujours membre du projet :** vérifié à l'assignation, et quitter un projet désassigne ses tâches.
+- **Un responsable est toujours membre du projet :** vérifié à l'assignation, dans la même transaction que l'écriture et après un verrou partagé sur le projet (`task.service.ts`) ; quitter un projet, qui verrouille ce même projet, désassigne ses tâches. Les deux opérations ne peuvent donc pas se croiser.
+- **Les droits sont calculés par le serveur et envoyés à l'interface :** chaque tâche renvoyée porte `canEdit` et `canDelete` (règles de `task.rules.ts`). L'interface masque les actions interdites ; le serveur les refuse de toute façon.
 - **Un projet garde toujours un ADMIN :** les écritures sur un projet et ses membres verrouillent d'abord la ligne du projet (`project.access.ts`), pour que deux départs simultanés ne le laissent pas sans administrateur.
 
 ## 7. Sécurité
