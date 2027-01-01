@@ -11,6 +11,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:security": "vitest run --config vitest.security.config.ts",
     "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "test:coverage:complete": "vitest run --config vitest.couverture.config.ts --coverage",
     "prisma:generate": "prisma generate",
     "db:migrate": "dotenv run -q -f ../.env -- prisma migrate dev",
     "db:deploy": "prisma migrate deploy",

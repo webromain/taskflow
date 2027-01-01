@@ -21,7 +21,8 @@
     "test:integration": "npm run test:integration -w backend",
     "test:security": "npm run test:security -w backend",
     "test:perf": "tsx perf/lancer.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:tests": "tsx docs/outils/cahier-de-tests.ts"
   },
   "engines": {
     "node": ">=22"

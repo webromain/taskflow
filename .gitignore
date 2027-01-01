@@ -18,6 +18,9 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+
+# Rapports bruts des tests (JSON, couverture) : voir docs/fiches-de-tests/README.md
+rapports-tests/
 playwright/.cache/
 
 # Rapports de performance

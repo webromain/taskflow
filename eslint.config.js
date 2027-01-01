@@ -12,12 +12,13 @@ export default tseslint.config(
       '**/coverage/**',
       'playwright-report/**',
       'test-results/**',
+      'rapports-tests/**',
     ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['backend/**/*.ts', 'shared/**/*.ts', 'e2e/**/*.ts', '*.ts', '*.js'],
+    files: ['backend/**/*.ts', 'shared/**/*.ts', 'e2e/**/*.ts', 'docs/**/*.ts', '*.ts', '*.js'],
     languageOptions: { globals: globals.node },
   },
   {
