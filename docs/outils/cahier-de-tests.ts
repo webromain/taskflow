@@ -230,8 +230,11 @@ const e2e = lireJson<{ suites: PwSuite[]; stats: { startTime: string } }>('e2e.j
 const captures: { id: string; projet: string; nom: string; fichier: string }[] = [];
 if (e2e) {
   dates.push(Date.parse(e2e.stats.startTime));
-  fs.rmSync(CAPTURES, { recursive: true, force: true });
+  // Seules les captures E2E sont régénérées : captures/manuel/ (vérification manuelle) est conservé.
   fs.mkdirSync(CAPTURES, { recursive: true });
+  for (const f of fs.readdirSync(CAPTURES)) {
+    if (/^E2E-.*\.png$/.test(f)) fs.rmSync(path.join(CAPTURES, f));
+  }
   const parcourir = (suite: PwSuite) => {
     for (const spec of suite.specs ?? []) {
       for (const t of spec.tests) {
