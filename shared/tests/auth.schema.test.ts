@@ -44,6 +44,22 @@ describe('registerSchema', () => {
     expect(registerSchema.safeParse({ ...valid, password: 'a1'.repeat(36) + 'x' }).success).toBe(false);
   });
 
+  it('SEC-29 : la limite de 72 porte aussi sur les octets (accents, emojis), que bcrypt tronquerait', () => {
+    const tooLong = 'Le mot de passe est trop long (72 octets au plus : les accents et les emojis comptent double ou plus)';
+    const check = (password: string) => messages(registerSchema.safeParse({ ...valid, password }));
+
+    // « é » = 2 octets : 2 + 35 × 2 = 72 octets acceptés, un de plus refusé.
+    expect(check('a1' + 'é'.repeat(35))).toEqual([]);
+    expect(check('a1x' + 'é'.repeat(35))).toEqual([tooLong]);
+    // Emoji = 4 octets.
+    expect(check('a1xx' + '🔒'.repeat(17))).toEqual([]);
+    expect(check('a1xxx' + '🔒'.repeat(17))).toEqual([tooLong]);
+    // Trop long en caractères : le message habituel, seul.
+    expect(check('a1' + 'é'.repeat(71))).toEqual([
+      'Le mot de passe doit contenir au plus 72 caractères',
+    ]);
+  });
+
   it('UT-AUTH-07 : refuse un nom vide ou réduit à des espaces', () => {
     expect(registerSchema.safeParse({ ...valid, name: '   ' }).success).toBe(false);
   });

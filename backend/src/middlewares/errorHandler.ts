@@ -47,6 +47,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  // Paramètre d'URL mal encodé (ex. /api/tasks/%zz) : levée par le routeur d'Express.
+  if (err instanceof URIError && 'status' in err && err.status === 400) {
+    send(res, 400, { error: { code: 'BAD_REQUEST', message: 'URL mal encodée' } });
+    return;
+  }
+
   // Erreur inattendue : on log côté serveur, sans divulguer de détail technique au client.
   console.error(err);
   send(res, 500, { error: { code: 'INTERNAL_ERROR', message: 'Une erreur interne est survenue' } });

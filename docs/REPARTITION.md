@@ -16,26 +16,26 @@ Chacun fait ses fonctionnalités **en entier** (back + front + tests). Les bases
 ## Nicolas : comptes, projets, tableau de bord · tests de sécurité et de performance
 
 **Sprint 1 (10 → 15 déc.) : comptes et profil**
-- [ ] Back : `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /auth/me`, `PATCH /users/me`, `GET /users?search=`
-- [ ] Back : limite de tentatives sur `/auth/login`
-- [ ] Front : `AuthContext` + `useAuth()`, `ProtectedRoute`, pages Connexion / Inscription / Profil, bouton Déconnexion dans la barre de navigation
-- [ ] Tests unitaires et d'intégration des comptes
+- [x] Back : `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /auth/me`, `PATCH /users/me`, `GET /users?search=`
+- [x] Back : limite de tentatives sur `/auth/login`
+- [x] Front : `AuthContext` + `useAuth()`, `ProtectedRoute`, pages Connexion / Inscription / Profil, bouton Déconnexion dans la barre de navigation
+- [x] Tests unitaires et d'intégration des comptes
 
 **Sprint 2 (16 → 21 déc.) : projets et membres**
-- [ ] Back : CRUD `/projects`, membres (ajout par e-mail, rôles, interdiction de retirer le dernier admin)
-- [ ] Back : `isProjectMember()` et `isProjectAdmin()` dans `project.policy.ts`, **le 16 au plus tard** (Romain en a besoin)
-- [ ] Front : liste des projets, détail d'un projet (infos, tâches, onglet Membres)
-- [ ] Tests unitaires et d'intégration des projets
+- [x] Back : CRUD `/projects`, membres (ajout par e-mail, rôles, interdiction de retirer le dernier admin)
+- [x] Back : `isProjectMember()` et `isProjectAdmin()` dans `project.policy.ts`, **le 16 au plus tard** (Romain en a besoin)
+- [x] Front : liste des projets, détail d'un projet (infos, tâches, onglet Membres)
+- [x] Tests unitaires et d'intégration des projets
 
 **Sprint 3 (22 → 27 déc.) : tableau de bord + sécurité**
-- [ ] Back : `GET /dashboard`
-- [ ] Front : 3 compteurs, sections « En retard » et « Échéances proches » (page `/`)
-- [ ] **Au moins 10 tests de sécurité** dans `backend/tests/security/`
+- [x] Back : `GET /dashboard`
+- [x] Front : 3 compteurs, sections « En retard » et « Échéances proches » (page `/`)
+- [x] **Au moins 10 tests de sécurité** dans `backend/tests/security/`
 
 **Sprint 4 (28 déc. → 1er janv.) : performance + docs**
-- [ ] **Au moins 10 tests de performance** avec k6 dans `perf/`
-- [ ] Swagger + finalisation de `docs/api.md`, `docs/architecture.md`
-- [ ] Rapport de synthèse qualité
+- [x] **Au moins 10 tests de performance** avec k6 dans `perf/`
+- [x] Swagger + finalisation de `docs/api.md`, `docs/architecture.md`
+- [x] Rapport de synthèse qualité
 
 ---
 

@@ -1,28 +1,48 @@
-import { Router } from 'express';
+import { loginSchema, registerSchema } from '@taskflow/shared';
+import { Router, type Response } from 'express';
+import { AUTH_COOKIE_NAME, authCookieOptions } from '../../lib/authCookie';
+import { signSessionToken } from '../../lib/jwt';
+import { createLoginRateLimit } from '../../middlewares/loginRateLimit';
+import { createRequireAuth, getAuthUser } from '../../middlewares/requireAuth';
+import * as service from './auth.service';
 
 /**
- * Propriétaire : Nicolas (Sprint 1). Monté sur /api/auth (routes PUBLIQUES).
+ * Propriétaire : Nicolas. Monté sur /api/auth (routes PUBLIQUES, sauf /me).
  * Voir docs/api.md §Auth et shared/src/schemas/auth.ts.
- *
- * Briques disponibles :
- * - registerSchema / loginSchema (shared)
- * - hashPassword / verifyPassword (lib/password)
- * - signSessionToken (lib/jwt)
- * - AUTH_COOKIE_NAME + authCookieOptions(deps.secureCookies) (lib/authCookie)
- * - createRequireAuth(deps.jwtSecret) pour GET /me
  */
 export interface AuthRouterDeps {
   jwtSecret: string;
   secureCookies: boolean;
 }
 
-export function createAuthRouter(_deps: AuthRouterDeps) {
+export function createAuthRouter({ jwtSecret, secureCookies }: AuthRouterDeps) {
   const router = Router();
+  const cookieOptions = authCookieOptions(secureCookies);
 
-  // TODO POST   /register
-  // TODO POST   /login     (+ rate limit)
-  // TODO POST   /logout
-  // TODO GET    /me        (protégée)
+  async function openSession(res: Response, userId: string) {
+    res.cookie(AUTH_COOKIE_NAME, await signSessionToken(userId, jwtSecret), cookieOptions);
+  }
+
+  router.post('/register', async (req, res) => {
+    const body = await service.registerUser(registerSchema.parse(req.body));
+    await openSession(res, body.user.id);
+    res.status(201).json(body);
+  });
+
+  router.post('/login', createLoginRateLimit(), async (req, res) => {
+    const body = await service.authenticate(loginSchema.parse(req.body));
+    await openSession(res, body.user.id);
+    res.json(body);
+  });
+
+  router.post('/logout', (_req, res) => {
+    res.clearCookie(AUTH_COOKIE_NAME, cookieOptions);
+    res.status(204).end();
+  });
+
+  router.get('/me', createRequireAuth(jwtSecret), async (req, res) => {
+    res.json(await service.getSessionUser(getAuthUser(req).id));
+  });
 
   return router;
 }
