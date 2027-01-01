@@ -63,33 +63,42 @@ export function TaskItem({ task, onStatusChange, onEdit, onDelete, updating }: T
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="w-36">
-            <Select
-              aria-label={`Statut de « ${task.title} »`}
-              options={statusOptions}
-              value={task.status}
-              disabled={updating}
-              onChange={(e) => onStatusChange(e.target.value as TaskStatus)}
-            />
+        {(task.canEdit || task.canDelete) && (
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Actions masquées sans le droit correspondant (le serveur refuse de toute façon). */}
+            {task.canEdit && (
+              <>
+                <div className="w-36">
+                  <Select
+                    aria-label={`Statut de « ${task.title} »`}
+                    options={statusOptions}
+                    value={task.status}
+                    disabled={updating}
+                    onChange={(e) => onStatusChange(e.target.value as TaskStatus)}
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={onEdit}
+                  aria-label={`Modifier « ${task.title} »`}
+                >
+                  Modifier
+                </Button>
+              </>
+            )}
+            {task.canDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDelete}
+                aria-label={`Supprimer « ${task.title} »`}
+              >
+                Supprimer
+              </Button>
+            )}
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onEdit}
-            aria-label={`Modifier « ${task.title} »`}
-          >
-            Modifier
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            aria-label={`Supprimer « ${task.title} »`}
-          >
-            Supprimer
-          </Button>
-        </div>
+        )}
       </div>
     </li>
   );

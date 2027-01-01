@@ -93,6 +93,8 @@ const task = z.strictObject({
   project: z.strictObject({ id, name: z.string() }).nullable(),
   creator: userSummary,
   assignee: userSummary.nullable(),
+  canEdit: z.boolean(),
+  canDelete: z.boolean(),
   createdAt: dateTime,
   updatedAt: dateTime,
 }) satisfies z.ZodType<TaskDto>;

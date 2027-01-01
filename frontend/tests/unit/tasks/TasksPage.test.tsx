@@ -21,6 +21,8 @@ function makeTask(overrides: Partial<TaskDto> = {}): TaskDto {
     project: null,
     creator: alice,
     assignee: null,
+    canEdit: true,
+    canDelete: true,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
     ...overrides,
@@ -35,6 +37,8 @@ type Handler = (url: URL, init: RequestInit) => Response | Promise<Response>;
 function mockApi(list: () => ReturnType<typeof page>, handler: Handler = () => jsonResponse({})) {
   const fetchMock = vi.fn(async (input: string, init: RequestInit = {}) => {
     const url = new URL(input, 'http://localhost');
+    if ((init.method ?? 'GET') === 'GET' && url.pathname === '/api/projects')
+      return jsonResponse([]);
     if ((init.method ?? 'GET') === 'GET' && url.pathname === '/api/tasks')
       return jsonResponse(list());
     return handler(url, init);
@@ -46,7 +50,11 @@ function mockApi(list: () => ReturnType<typeof page>, handler: Handler = () => j
 /** Appels GET /api/tasks effectués (query string). */
 const listCalls = (fetchMock: ReturnType<typeof mockApi>) =>
   fetchMock.mock.calls
-    .filter(([, init]) => (init?.method ?? 'GET') === 'GET')
+    .filter(
+      ([input, init]) =>
+        (init?.method ?? 'GET') === 'GET' &&
+        new URL(input, 'http://localhost').pathname === '/api/tasks',
+    )
     .map(([input]) => new URL(input, 'http://localhost').search);
 
 function LocationProbe() {
@@ -190,6 +198,8 @@ describe('UT-FRONT-TASKS : page Tâches', () => {
       priority: 'HIGH',
       status: 'TODO',
       dueDate: '2026-12-24',
+      projectId: null,
+      assigneeId: null,
     });
   });
 
@@ -326,5 +336,136 @@ describe('UT-FRONT-TASKS : page Tâches', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('?page=2'));
+  });
+});
+
+describe('UT-FRONT-ASSIGN : projet, responsable et droits', () => {
+  const site = {
+    id: 'p1',
+    name: 'Site vitrine',
+    description: null,
+    endDate: null,
+    myRole: 'ADMIN' as const,
+    memberCount: 2,
+    taskCounts: { TODO: 0, IN_PROGRESS: 0, DONE: 0 },
+    createdAt: '2026-12-01T10:00:00.000Z',
+    updatedAt: '2026-12-01T10:00:00.000Z',
+  };
+  const member = (userId: string, name: string) => ({
+    userId,
+    name,
+    email: `${userId}@taskflow.dev`,
+    role: 'MEMBER' as const,
+    joinedAt: '2026-12-01T10:00:00.000Z',
+  });
+
+  /** API avec un projet « Site vitrine » (Alice et Bob), et la liste de tâches donnée. */
+  function mockProjectsApi(items: TaskDto[] = []) {
+    const fetchMock = vi.fn(async (input: string, init: RequestInit = {}) => {
+      const url = new URL(input, 'http://localhost');
+      const method = init.method ?? 'GET';
+      if (method === 'GET' && url.pathname === '/api/projects') return jsonResponse([site]);
+      if (method === 'GET' && url.pathname === '/api/projects/p1')
+        return jsonResponse({
+          ...site,
+          members: [member('u1', 'Alice Martin'), member('u2', 'Bob Durand')],
+        });
+      if (method === 'GET' && url.pathname === '/api/tasks') return jsonResponse(page(items));
+      if (method === 'POST' && url.pathname === '/api/tasks')
+        return jsonResponse(makeTask({ title: 'Nouvelle' }), 201);
+      return jsonResponse({}, 500);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  it('UT-FRONT-ASSIGN-01 : créer une tâche de projet attribuée à un membre', async () => {
+    const fetchMock = mockProjectsApi();
+    renderPage();
+    await screen.findByText('Aucune tâche pour le moment');
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Nouvelle tâche' })[0]!);
+    const dialog = screen.getByRole('dialog', { name: 'Nouvelle tâche' });
+    await userEvent.type(within(dialog).getByLabelText(/Titre/), 'Nouvelle');
+    await userEvent.selectOptions(
+      await within(dialog).findByRole('combobox', { name: /Projet/ }),
+      await within(dialog).findByRole('option', { name: 'Site vitrine' }),
+    );
+    const assignee = within(dialog).getByRole('combobox', { name: 'Responsable' });
+    await userEvent.selectOptions(
+      assignee,
+      await within(dialog).findByRole('option', { name: 'Bob Durand' }),
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Créer la tâche' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!;
+    expect(JSON.parse(post[1]!.body as string)).toMatchObject({
+      projectId: 'p1',
+      assigneeId: 'u2',
+    });
+  });
+
+  it('UT-FRONT-ASSIGN-02 : changer de projet efface le responsable choisi', async () => {
+    mockProjectsApi();
+    renderPage();
+    await screen.findByText('Aucune tâche pour le moment');
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Nouvelle tâche' })[0]!);
+    const dialog = screen.getByRole('dialog', { name: 'Nouvelle tâche' });
+    const project = await within(dialog).findByRole('combobox', { name: /Projet/ });
+    await userEvent.selectOptions(
+      project,
+      await within(dialog).findByRole('option', { name: 'Site vitrine' }),
+    );
+    const assignee = within(dialog).getByRole('combobox', { name: 'Responsable' });
+    await userEvent.selectOptions(
+      assignee,
+      await within(dialog).findByRole('option', { name: 'Alice Martin' }),
+    );
+    expect(assignee).toHaveValue('u1');
+
+    await userEvent.selectOptions(project, '');
+    expect(assignee).toHaveValue('');
+    // Tâche personnelle : plus aucun membre du projet proposé
+    expect(within(dialog).queryByRole('option', { name: 'Bob Durand' })).not.toBeInTheDocument();
+  });
+
+  it('UT-FRONT-ASSIGN-03 : filtrer par projet puis par un de ses membres', async () => {
+    const fetchMock = mockProjectsApi([makeTask()]);
+    renderPage();
+    await screen.findByText('Écrire le rapport');
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Projet' }),
+      await screen.findByRole('option', { name: 'Site vitrine' }),
+    );
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('?projectId=p1'));
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Responsable' }),
+      await screen.findByRole('option', { name: 'Bob Durand' }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('?projectId=p1&assigneeId=u2'),
+    );
+    expect(listCalls(fetchMock).at(-1)).toBe('?projectId=p1&assigneeId=u2&pageSize=20');
+  });
+
+  it('UT-FRONT-ASSIGN-04 : les actions interdites ne sont pas proposées', async () => {
+    mockProjectsApi([
+      makeTask({ id: 't1', title: 'Lecture seule', canEdit: false, canDelete: false }),
+      makeTask({ id: 't2', title: 'Modifiable', canEdit: true, canDelete: false }),
+    ]);
+    renderPage();
+
+    const readOnly = await screen.findByRole('listitem', { name: 'Lecture seule' });
+    expect(within(readOnly).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(readOnly).queryByRole('combobox')).not.toBeInTheDocument();
+
+    const editable = screen.getByRole('listitem', { name: 'Modifiable' });
+    expect(within(editable).getByRole('button', { name: /Modifier/ })).toBeInTheDocument();
+    expect(within(editable).getByRole('combobox')).toBeInTheDocument();
+    expect(within(editable).queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument();
   });
 });

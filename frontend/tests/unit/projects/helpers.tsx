@@ -49,6 +49,8 @@ export function makeTask(overrides: Partial<TaskDto> = {}): TaskDto {
     project: { id: 'p1', name: 'Site vitrine' },
     creator: { id: 'alice', name: 'Alice Martin', email: 'alice@taskflow.dev' },
     assignee: null,
+    canEdit: true,
+    canDelete: true,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
     ...overrides,

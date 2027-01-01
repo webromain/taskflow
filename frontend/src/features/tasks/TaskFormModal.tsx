@@ -11,6 +11,7 @@ import {
 } from '@taskflow/shared';
 import { useState, type FormEvent } from 'react';
 import { Button, FormField, Input, Modal, Select, Textarea, useToast } from '../../components/ui';
+import { useCurrentUser, useMyProjects, useProjectMembers } from './useAssignment';
 import { errorMessage, fieldErrorsFrom } from './format';
 import { useCreateTask, useUpdateTask } from './useTasks';
 
@@ -23,15 +24,21 @@ interface FormValues {
   priority: TaskPriority;
   status: TaskStatus;
   dueDate: string;
+  /** '' = tâche personnelle */
+  projectId: string;
+  /** '' = personne */
+  assigneeId: string;
 }
 
-function initialValues(task?: TaskDto): FormValues {
+function initialValues(task?: TaskDto, defaultProjectId?: string): FormValues {
   return {
     title: task?.title ?? '',
     description: task?.description ?? '',
     priority: task?.priority ?? 'NORMAL',
     status: task?.status ?? 'TODO',
     dueDate: task?.dueDate ?? '',
+    projectId: task ? (task.project?.id ?? '') : (defaultProjectId ?? ''),
+    assigneeId: task?.assignee?.id ?? '',
   };
 }
 
@@ -40,6 +47,8 @@ export interface TaskFormModalProps {
   onClose: () => void;
   /** Absent : création. Présent : modification. */
   task?: TaskDto;
+  /** Création : projet présélectionné (ex. depuis la page d'un projet filtré). */
+  defaultProjectId?: string;
 }
 
 /**
@@ -47,7 +56,7 @@ export interface TaskFormModalProps {
  * le serveur (shared), puis affichage des erreurs renvoyées par l'API sous les champs.
  * Projet et responsable : ajoutés quand les routes projets (Nicolas) seront disponibles.
  */
-export function TaskFormModal({ open, onClose, task }: TaskFormModalProps) {
+export function TaskFormModal({ open, onClose, task, defaultProjectId }: TaskFormModalProps) {
   // `key` sur le contenu : le formulaire repart des bonnes valeurs à chaque ouverture.
   return (
     <TaskFormModalContent
@@ -55,24 +64,63 @@ export function TaskFormModal({ open, onClose, task }: TaskFormModalProps) {
       open={open}
       onClose={onClose}
       task={task}
+      defaultProjectId={defaultProjectId}
     />
   );
 }
 
-function TaskFormModalContent({ open, onClose, task }: TaskFormModalProps) {
+function TaskFormModalContent({ open, onClose, task, defaultProjectId }: TaskFormModalProps) {
   const toast = useToast();
   const create = useCreateTask();
   const update = useUpdateTask();
-  const [values, setValues] = useState<FormValues>(() => initialValues(task));
+  const [values, setValues] = useState<FormValues>(() => initialValues(task, defaultProjectId));
+  const projects = useMyProjects();
+  const members = useProjectMembers(values.projectId || null);
+  const me = useCurrentUser();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const isEdit = Boolean(task);
   const saving = create.isPending || update.isPending;
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
-    setValues((v) => ({ ...v, [key]: value }));
+    setValues((v) => ({
+      ...v,
+      [key]: value,
+      // Autre projet : l'ancien responsable n'en est peut-être pas membre.
+      ...(key === 'projectId' && value !== v.projectId ? { assigneeId: '' } : {}),
+    }));
     setErrors((e) => ({ ...e, [key]: '' }));
   };
+
+  // Projets proposés : ceux de l'utilisateur, plus le projet actuel de la tâche s'il n'en fait
+  // plus partie (ex. responsable retiré puis réassigné par un admin).
+  const projectOptions = [
+    ...(projects.data ?? []).map((p) => ({ value: p.id, label: p.name })),
+    ...(task?.project && !projects.data?.some((p) => p.id === task.project!.id)
+      ? [{ value: task.project.id, label: task.project.name }]
+      : []),
+  ];
+
+  // Responsables possibles : les membres du projet, ou le créateur pour une tâche personnelle.
+  const creator = task?.creator ?? me;
+  const assigneeOptions = values.projectId
+    ? (members.data ?? []).map((m) => ({ value: m.userId, label: m.name }))
+    : creator
+      ? [
+          {
+            value: creator.id,
+            label: creator.id === me?.id ? `${creator.name} (moi)` : creator.name,
+          },
+        ]
+      : [];
+  // Responsable actuel pas encore chargé (ou plus membre) : on le garde visible.
+  if (
+    values.assigneeId &&
+    task?.assignee?.id === values.assigneeId &&
+    !assigneeOptions.some((o) => o.value === values.assigneeId)
+  ) {
+    assigneeOptions.push({ value: task.assignee.id, label: task.assignee.name });
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -83,6 +131,8 @@ function TaskFormModalContent({ open, onClose, task }: TaskFormModalProps) {
       priority: values.priority,
       status: values.status,
       dueDate: values.dueDate === '' ? null : values.dueDate,
+      projectId: values.projectId || null,
+      assigneeId: values.assigneeId || null,
     };
 
     const check = createTaskSchema.safeParse(payload);
@@ -195,6 +245,40 @@ function TaskFormModalContent({ open, onClose, task }: TaskFormModalProps) {
                 name="dueDate"
                 value={values.dueDate}
                 onChange={(e) => set('dueDate', e.target.value)}
+              />
+            )}
+          </FormField>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Projet"
+            error={errors.projectId}
+            hint={values.projectId ? undefined : 'Tâche personnelle : visible par vous seul'}
+          >
+            {(field) => (
+              <Select
+                {...field}
+                name="projectId"
+                options={projectOptions}
+                placeholder="Aucun (tâche personnelle)"
+                value={values.projectId}
+                onChange={(e) => set('projectId', e.target.value)}
+              />
+            )}
+          </FormField>
+          <FormField
+            label="Responsable"
+            error={errors.assigneeId}
+            hint={values.projectId && members.isPending ? 'Chargement des membres…' : undefined}
+          >
+            {(field) => (
+              <Select
+                {...field}
+                name="assigneeId"
+                options={assigneeOptions}
+                placeholder="Personne"
+                value={values.assigneeId}
+                onChange={(e) => set('assigneeId', e.target.value)}
               />
             )}
           </FormField>

@@ -107,7 +107,7 @@ export function ToastProvider({ children, duration = 4000 }: ToastProviderProps)
       {children}
       <div
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-4"
+        className="pointer-events-none fixed inset-x-4 top-4 z-[60] flex flex-col items-end gap-2 sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4"
       >
         {toasts.map((t) => (
           <Toast key={t.id} message={t.message} type={t.type} onClose={() => dismiss(t.id)} />

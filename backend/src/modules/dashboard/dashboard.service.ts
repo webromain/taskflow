@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { DashboardDto } from '@taskflow/shared';
 import { prisma } from '../../lib/prisma';
 import { accessibleTasksWhere } from '../tasks/task.access';
-import { taskDtoInclude, toTaskDto } from '../tasks/task.dto';
+import { taskDtoInclude, toTaskDtos } from '../tasks/task.dto';
 import { buildTaskOrderBy, dueSoonWhere, overdueWhere } from '../tasks/task.query';
 import { todayDateOnly } from '../tasks/task.rules';
 
@@ -45,7 +45,7 @@ export async function getDashboard(userId: string): Promise<DashboardDto> {
 
   return {
     counts,
-    overdue: overdue.map((t) => toTaskDto(t, today)),
-    dueSoon: dueSoon.map((t) => toTaskDto(t, today)),
+    overdue: await toTaskDtos(overdue, today, userId),
+    dueSoon: await toTaskDtos(dueSoon, today, userId),
   };
 }

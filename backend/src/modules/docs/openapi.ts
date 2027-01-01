@@ -84,6 +84,8 @@ const task = {
   project: { id: projectId, name: project.name },
   creator: alice,
   assignee: bob,
+  canEdit: true,
+  canDelete: true,
   createdAt,
   updatedAt,
 };
