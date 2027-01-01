@@ -42,7 +42,10 @@ export function FormField({
 
   return (
     <div className={className}>
-      <label htmlFor={controlId} className="mb-1 block text-sm font-medium text-slate-700">
+      <label
+        htmlFor={controlId}
+        className="mb-1.5 block text-[13px] leading-5 font-semibold text-ink-800"
+      >
         {label}
         {required && (
           <span className="ml-0.5 text-red-600" aria-hidden>
@@ -57,12 +60,12 @@ export function FormField({
         'aria-required': required ? true : undefined,
       })}
       {error ? (
-        <p id={errorId} role="alert" className="mt-1 text-sm text-red-600">
+        <p id={errorId} role="alert" className="mt-1.5 text-[13px] text-red-700">
           {error}
         </p>
       ) : (
         hint && (
-          <p id={hintId} className="mt-1 text-xs text-slate-500">
+          <p id={hintId} className="mt-1.5 text-xs text-ink-500">
             {hint}
           </p>
         )

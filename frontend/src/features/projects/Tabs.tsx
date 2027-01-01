@@ -36,12 +36,7 @@ export function Tabs<Id extends string>({ label, tabs, active, onChange }: TabsP
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label={label}
-        onKeyDown={onKeyDown}
-        className="flex gap-1 border-b border-slate-200"
-      >
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1">
         {tabs.map(({ id, label: tabLabel }) => (
           <button
             key={id}
@@ -57,10 +52,10 @@ export function Tabs<Id extends string>({ label, tabs, active, onChange }: TabsP
             tabIndex={id === active ? 0 : -1}
             onClick={() => onChange(id)}
             className={cx(
-              '-mb-px border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-indigo-600',
+              'h-10 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
               id === active
-                ? 'border-indigo-600 text-indigo-700'
-                : 'border-transparent text-slate-600 hover:text-slate-900',
+                ? 'bg-ink-900 text-white'
+                : 'text-ink-700 hover:bg-ink-200 hover:text-ink-900',
             )}
           >
             {tabLabel}
@@ -74,7 +69,7 @@ export function Tabs<Id extends string>({ label, tabs, active, onChange }: TabsP
           id={`${baseId}-panel-${id}`}
           aria-labelledby={`${baseId}-tab-${id}`}
           hidden={id !== active}
-          className="pt-4"
+          className="pt-5"
         >
           {id === active && content}
         </div>

@@ -5,7 +5,7 @@ import {
   type ProjectRole,
   type TaskStatus,
 } from '@taskflow/shared';
-import { Badge, STATUS_TONES } from '../../components/ui';
+import { cx, STATUS_FILL } from '../../components/ui';
 
 const COUNT_LABELS: Record<TaskStatus, string> = {
   TODO: 'À faire',
@@ -13,19 +13,18 @@ const COUNT_LABELS: Record<TaskStatus, string> = {
   DONE: 'Terminées',
 };
 
-export function RoleBadge({ role }: { role: ProjectRole }) {
-  return <Badge tone={role === 'ADMIN' ? 'info' : 'neutral'}>{PROJECT_ROLE_LABELS[role]}</Badge>;
+export function RoleLabel({ role }: { role: ProjectRole }) {
+  return <span className="font-semibold">{PROJECT_ROLE_LABELS[role]}</span>;
 }
 
 /** Nombre de tâches par statut. */
-export function TaskCountBadges({ counts }: { counts: ProjectDto['taskCounts'] }) {
+export function TaskCounts({ counts }: { counts: ProjectDto['taskCounts'] }) {
   return (
-    <ul aria-label="Tâches par statut" className="flex flex-wrap gap-2">
+    <ul aria-label="Tâches par statut" className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
       {TASK_STATUSES.map((status) => (
-        <li key={status}>
-          <Badge tone={STATUS_TONES[status]}>
-            {COUNT_LABELS[status]} : {counts[status]}
-          </Badge>
+        <li key={status} className="flex items-center gap-1.5 whitespace-nowrap">
+          <span aria-hidden className={cx('h-2.5 w-2.5 rounded-full', STATUS_FILL[status])} />
+          <span>{`${COUNT_LABELS[status]} : ${counts[status]}`}</span>
         </li>
       ))}
     </ul>

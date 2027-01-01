@@ -1,13 +1,21 @@
 import type { ProjectDetailDto, UpdateProjectInput } from '@taskflow/shared';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Button, ConfirmDialog, EmptyState, Spinner, useToast } from '../../components/ui';
+import {
+  Button,
+  ConfirmDialog,
+  cx,
+  EmptyState,
+  projectColor,
+  Spinner,
+  useToast,
+} from '../../components/ui';
 import { formatDueDate } from '../tasks/format';
 import { projectErrorMessage, totalTasks } from './format';
 import { LoadError } from './LoadError';
 import { ProjectFormModal } from './ProjectFormModal';
 import { ProjectMembers } from './ProjectMembers';
-import { RoleBadge, TaskCountBadges } from './ProjectMeta';
+import { RoleLabel, TaskCounts } from './ProjectMeta';
 import { ProjectTasks } from './ProjectTasks';
 import { Tabs } from './Tabs';
 import { isNotFound, useDeleteProject, useProject, useUpdateProject } from './useProjects';
@@ -25,12 +33,15 @@ function ProjectDetail({ projectId }: { projectId: string }) {
   if (isNotFound(query.error)) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold tracking-tight">Projet introuvable</h1>
+        <h1 className="text-[34px] leading-10 font-bold tracking-[-0.035em]">Projet introuvable</h1>
         <EmptyState
           title="Ce projet n’existe pas ou ne vous est pas accessible"
           description="Il a peut-être été supprimé, ou vous n’en êtes plus membre."
           action={
-            <Link to="/projects" className="font-medium text-indigo-600 hover:underline">
+            <Link
+              to="/projects"
+              className="font-medium underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
+            >
               Retour aux projets
             </Link>
           }
@@ -42,7 +53,7 @@ function ProjectDetail({ projectId }: { projectId: string }) {
   if (!query.data) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold tracking-tight">Détail du projet</h1>
+        <h1 className="text-[34px] leading-10 font-bold tracking-[-0.035em]">Détail du projet</h1>
         {query.isError ? (
           <LoadError
             title="Impossible de charger le projet."
@@ -50,7 +61,7 @@ function ProjectDetail({ projectId }: { projectId: string }) {
             onRetry={() => query.refetch()}
           />
         ) : (
-          <div className="flex justify-center py-12 text-indigo-600">
+          <div className="flex justify-center py-12 text-ink-900">
             <Spinner size="lg" label="Chargement du projet…" />
           </div>
         )}
@@ -93,32 +104,39 @@ function ProjectContent({ project }: { project: ProjectDetailDto }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link to="/projects" className="text-sm text-indigo-600 hover:underline">
+      <div className={cx('rounded-2xl p-5 text-white sm:p-7', projectColor(project.name))}>
+        <Link
+          to="/projects"
+          className="text-sm font-medium underline decoration-white/50 underline-offset-4 hover:decoration-white"
+        >
           ← Tous les projets
         </Link>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words">{project.name}</h1>
+        <div className="mt-6 flex flex-col gap-4 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[34px] leading-10 font-bold tracking-[-0.035em] break-words sm:text-5xl sm:leading-[1.1]">
+              {project.name}
+            </h1>
+            {project.description && (
+              <p className="mt-3 max-w-2xl text-[15px] break-words whitespace-pre-line">
+                {project.description}
+              </p>
+            )}
+          </div>
           {isAdmin && (
-            <div className="flex shrink-0 gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Button variant="onColor" size="sm" onClick={() => setEditing(true)}>
                 Modifier le projet
               </Button>
-              <Button variant="danger" size="sm" onClick={() => setDeleting(true)}>
+              <Button variant="onColorGhost" size="sm" onClick={() => setDeleting(true)}>
                 Supprimer le projet
               </Button>
             </div>
           )}
         </div>
-        {project.description && (
-          <p className="mt-2 max-w-3xl text-sm break-words whitespace-pre-line text-slate-600">
-            {project.description}
-          </p>
-        )}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500">
-          <TaskCountBadges counts={project.taskCounts} />
-          <span className="flex items-center gap-2">
-            Votre rôle : <RoleBadge role={project.myRole} />
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-[13px]">
+          <TaskCounts counts={project.taskCounts} />
+          <span>
+            Votre rôle : <RoleLabel role={project.myRole} />
           </span>
           {project.endDate && <span>Fin : {formatDueDate(project.endDate)}</span>}
         </div>

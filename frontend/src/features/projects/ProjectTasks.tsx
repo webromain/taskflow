@@ -13,6 +13,7 @@ import {
 import { errorMessage, fieldErrorsFrom } from '../tasks/format';
 import { TaskFormModal } from '../tasks/TaskFormModal';
 import { TaskItem } from '../tasks/TaskItem';
+import { TaskList } from '../tasks/TaskList';
 import { useCreateTask, useDeleteTask, useTaskList, useUpdateTask } from '../tasks/useTasks';
 import { fieldErrorsFromZod, plural } from './format';
 import { LoadError } from './LoadError';
@@ -70,7 +71,7 @@ function QuickAddTask({ projectId, onAdded }: { projectId: string; onAdded: () =
           />
         )}
       </FormField>
-      <Button type="submit" loading={create.isPending} className="sm:mt-6">
+      <Button type="submit" loading={create.isPending} className="sm:mt-[26px]">
         Ajouter
       </Button>
     </form>
@@ -135,7 +136,7 @@ export function ProjectTasks({ projectId }: { projectId: string }) {
             onRetry={() => list.refetch()}
           />
         ) : (
-          <div className="flex justify-center py-12 text-indigo-600">
+          <div className="flex justify-center py-12 text-ink-900">
             <Spinner size="lg" label="Chargement des tâches…" />
           </div>
         )
@@ -147,28 +148,29 @@ export function ProjectTasks({ projectId }: { projectId: string }) {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <p className="text-slate-500" aria-live="polite">
+            <p className="text-ink-600" aria-live="polite">
               {plural(data.total, 'tâche')}
             </p>
             <Link
               to={`/tasks?projectId=${encodeURIComponent(projectId)}`}
-              className="text-indigo-600 hover:underline"
+              className="font-medium underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900"
             >
               Filtrer dans la page Tâches
             </Link>
           </div>
-          <ul aria-label="Tâches du projet" aria-busy={list.isFetching} className="space-y-3">
+          <TaskList label="Tâches du projet" busy={list.isFetching}>
             {data.items.map((task) => (
               <TaskItem
                 key={task.id}
                 task={task}
+                hideProject
                 updating={update.isPending && update.variables?.id === task.id}
                 onStatusChange={(status) => changeStatus(task, status)}
                 onEdit={() => setToEdit(task)}
                 onDelete={() => setToDelete(task)}
               />
             ))}
-          </ul>
+          </TaskList>
           {pageCount > 1 && (
             <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
               <Button
@@ -179,7 +181,7 @@ export function ProjectTasks({ projectId }: { projectId: string }) {
               >
                 Précédent
               </Button>
-              <span className="text-sm text-slate-600">
+              <span className="text-sm text-ink-600">
                 Page {page} sur {pageCount}
               </span>
               <Button

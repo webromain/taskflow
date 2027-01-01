@@ -28,6 +28,10 @@ const sortOptions: { value: TaskSort; label: string }[] = [
   { value: 'createdAt', label: 'Création (anciennes)' },
 ];
 
+/* Deux lignes pleines sur grand écran (10 colonnes) : 4 + 3 + 3, puis 5 × 2. */
+const wideCell = 'min-w-0 md:col-span-2 xl:col-span-3';
+const filterCell = 'min-w-0 md:col-span-2';
+
 /** Délai avant d'appliquer la recherche : on n'appelle pas l'API à chaque touche. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
@@ -76,9 +80,9 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
   return (
     <section
       aria-label="Filtres des tâches"
-      className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+      className="md:grid md:grid-cols-6 md:gap-3 xl:grid-cols-10"
     >
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-3 md:col-span-4">
         <FormField label="Rechercher" className="flex-1">
           {(field) => (
             <Input
@@ -104,34 +108,11 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
         id="task-filters-advanced"
         className={cx(
           expanded ? 'grid' : 'hidden',
-          'mt-3 gap-3 sm:grid-cols-2 md:grid lg:grid-cols-4',
+          // Sur grand écran, les champs rejoignent la grille de la barre.
+          'mt-3 grid-cols-2 gap-3 md:contents',
         )}
       >
-        <FormField label="Statut">
-          {(field) => (
-            <Select
-              {...field}
-              options={statusOptions}
-              placeholder="Tous les statuts"
-              value={filters.status ?? ''}
-              onChange={(e) => onChange({ status: (e.target.value || undefined) as TaskStatus })}
-            />
-          )}
-        </FormField>
-        <FormField label="Priorité">
-          {(field) => (
-            <Select
-              {...field}
-              options={priorityOptions}
-              placeholder="Toutes les priorités"
-              value={filters.priority ?? ''}
-              onChange={(e) =>
-                onChange({ priority: (e.target.value || undefined) as TaskPriority })
-              }
-            />
-          )}
-        </FormField>
-        <FormField label="Projet">
+        <FormField label="Projet" className={wideCell}>
           {(field) => (
             <Select
               {...field}
@@ -150,7 +131,7 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
             />
           )}
         </FormField>
-        <FormField label="Responsable">
+        <FormField label="Responsable" className={wideCell}>
           {(field) => (
             <Select
               {...field}
@@ -161,7 +142,31 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
             />
           )}
         </FormField>
-        <FormField label="Échéance à partir du">
+        <FormField label="Statut" className={filterCell}>
+          {(field) => (
+            <Select
+              {...field}
+              options={statusOptions}
+              placeholder="Tous les statuts"
+              value={filters.status ?? ''}
+              onChange={(e) => onChange({ status: (e.target.value || undefined) as TaskStatus })}
+            />
+          )}
+        </FormField>
+        <FormField label="Priorité" className={filterCell}>
+          {(field) => (
+            <Select
+              {...field}
+              options={priorityOptions}
+              placeholder="Toutes les priorités"
+              value={filters.priority ?? ''}
+              onChange={(e) =>
+                onChange({ priority: (e.target.value || undefined) as TaskPriority })
+              }
+            />
+          )}
+        </FormField>
+        <FormField label="Échéance à partir du" className={filterCell}>
           {(field) => (
             <Input
               {...field}
@@ -172,7 +177,7 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
             />
           )}
         </FormField>
-        <FormField label="Échéance jusqu’au">
+        <FormField label="Échéance jusqu’au" className={filterCell}>
           {(field) => (
             <Input
               {...field}
@@ -183,7 +188,7 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
             />
           )}
         </FormField>
-        <FormField label="Trier par">
+        <FormField label="Trier par" className={cx(filterCell, 'max-md:col-span-2')}>
           {(field) => (
             <Select
               {...field}
@@ -195,11 +200,11 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
         </FormField>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+      <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-x-3 md:col-span-full md:mt-0">
+        <label className="inline-flex items-center gap-2 text-sm text-ink-700">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            className="h-4 w-4"
             checked={filters.overdue === true}
             onChange={(e) => onChange({ overdue: e.target.checked ? true : undefined })}
           />
@@ -208,6 +213,7 @@ export function TaskFiltersBar({ filters, onChange, onReset }: TaskFiltersBarPro
         <Button
           variant="ghost"
           size="sm"
+          className="-mr-3 disabled:invisible max-md:disabled:hidden"
           onClick={onReset}
           disabled={active === 0 && !filters.sort}
         >

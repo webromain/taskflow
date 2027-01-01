@@ -13,7 +13,11 @@ export default function ProjectsPage() {
   const create = useCreateProject();
   const [creating, setCreating] = useState(false);
   const projects = list.data;
-  const newProjectButton = <Button onClick={() => setCreating(true)}>Nouveau projet</Button>;
+  const newProjectButton = (
+    <Button className="shrink-0" onClick={() => setCreating(true)}>
+      Nouveau projet
+    </Button>
+  );
 
   async function submit(input: CreateProjectInput) {
     const project = await create.mutateAsync(input);
@@ -22,11 +26,11 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Projets</h1>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[34px] leading-10 font-bold tracking-[-0.035em]">Projets</h1>
           {projects && (
-            <p className="text-sm text-slate-500" aria-live="polite">
+            <p className="mt-1 text-sm text-ink-600" aria-live="polite">
               {plural(projects.length, 'projet')}
             </p>
           )}
@@ -42,7 +46,10 @@ export default function ProjectsPage() {
             action={newProjectButton}
           />
         ) : (
-          <ul aria-label="Liste des projets" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            aria-label="Liste des projets"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          >
             {projects.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
@@ -55,7 +62,7 @@ export default function ProjectsPage() {
           onRetry={() => list.refetch()}
         />
       ) : (
-        <div className="flex justify-center py-12 text-indigo-600">
+        <div className="flex justify-center py-12 text-ink-900">
           <Spinner size="lg" label="Chargement des projets…" />
         </div>
       )}

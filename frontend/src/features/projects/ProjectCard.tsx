@@ -1,8 +1,9 @@
 import type { ProjectDto } from '@taskflow/shared';
 import { Link } from 'react-router';
+import { cx, projectColor, StatusBar } from '../../components/ui';
 import { formatDueDate } from '../tasks/format';
 import { plural } from './format';
-import { RoleBadge, TaskCountBadges } from './ProjectMeta';
+import { RoleLabel, TaskCounts } from './ProjectMeta';
 
 /** Un projet de la liste. Toute la carte est cliquable grâce au lien étendu du titre. */
 export function ProjectCard({ project }: { project: ProjectDto }) {
@@ -11,30 +12,42 @@ export function ProjectCard({ project }: { project: ProjectDto }) {
     <li
       aria-labelledby={titleId}
       data-testid="project-item"
-      className="relative flex flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-colors focus-within:border-indigo-400 hover:border-indigo-300"
+      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h2 id={titleId} className="min-w-0 font-semibold break-words text-slate-900">
+      <div
+        className={cx(
+          'flex min-h-32 flex-col justify-between gap-5 p-5 text-white',
+          projectColor(project.name),
+        )}
+      >
+        <p className="min-h-5 text-[13px] leading-5">
+          {project.endDate && <span>Fin : {formatDueDate(project.endDate)}</span>}
+        </p>
+        <h2 id={titleId} className="text-2xl leading-7 font-bold tracking-[-0.025em] break-words">
           <Link
             to={`/projects/${project.id}`}
-            className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-indigo-600"
+            className="underline-offset-4 outline-none group-hover:underline after:absolute after:inset-0"
           >
             {project.name}
           </Link>
         </h2>
-        <RoleBadge role={project.myRole} />
       </div>
-      {project.description && (
-        <p className="mt-1 line-clamp-2 text-sm break-words text-slate-600">
-          {project.description}
-        </p>
-      )}
-      <div className="mt-auto space-y-2 pt-3">
-        <TaskCountBadges counts={project.taskCounts} />
-        <p className="flex flex-wrap gap-x-3 text-xs text-slate-500">
-          <span>{plural(project.memberCount, 'membre')}</span>
-          {project.endDate && <span>Fin : {formatDueDate(project.endDate)}</span>}
-        </p>
+      <div className="flex flex-1 flex-col p-5">
+        {project.description && (
+          <p className="mb-5 line-clamp-2 text-sm break-words text-ink-600">
+            {project.description}
+          </p>
+        )}
+        <div className="mt-auto">
+          <StatusBar counts={project.taskCounts} />
+          <div className="mt-3 text-ink-800">
+            <TaskCounts counts={project.taskCounts} />
+          </div>
+          <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-600">
+            <RoleLabel role={project.myRole} />
+            <span>{plural(project.memberCount, 'membre')}</span>
+          </p>
+        </div>
       </div>
     </li>
   );

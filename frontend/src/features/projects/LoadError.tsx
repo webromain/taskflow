@@ -10,9 +10,9 @@ export interface LoadErrorProps {
 /** Échec de chargement, avec un bouton pour réessayer. */
 export function LoadError({ title, error, onRetry }: LoadErrorProps) {
   return (
-    <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-      <p className="font-medium text-red-800">{title}</p>
-      <p className="mt-1 text-sm text-red-700">{projectErrorMessage(error)}</p>
+    <div role="alert" className="rounded-2xl bg-late p-6">
+      <p className="font-bold text-late-ink">{title}</p>
+      <p className="mt-1 text-sm text-late-ink">{projectErrorMessage(error)}</p>
       <Button variant="secondary" className="mt-4" onClick={onRetry}>
         Réessayer
       </Button>

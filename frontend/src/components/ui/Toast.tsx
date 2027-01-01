@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cx } from './cx';
+import { StatusIcon } from './icons';
 import { ToastContext, type ToastApi, type ToastType } from './toastContext';
 
 interface ToastItem {
@@ -9,9 +10,9 @@ interface ToastItem {
 }
 
 const styles: Record<ToastType, string> = {
-  success: 'border-green-200 bg-green-50 text-green-800',
-  error: 'border-red-200 bg-red-50 text-red-800',
-  info: 'border-slate-200 bg-white text-slate-800',
+  success: 'bg-ink-900 text-white',
+  error: 'bg-red-700 text-white',
+  info: 'bg-ink-900 text-white',
 };
 
 export interface ToastProps {
@@ -27,16 +28,17 @@ export function Toast({ message, type = 'info', onClose }: ToastProps) {
       role={type === 'error' ? 'alert' : 'status'}
       data-type={type}
       className={cx(
-        'pointer-events-auto flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg sm:w-80',
+        'pointer-events-auto flex w-full items-start gap-3 rounded-2xl px-4 ring-1 ring-white/20 py-3 text-sm shadow-lg sm:w-80',
         styles[type],
       )}
     >
-      <p className="flex-1">{message}</p>
+      {type === 'success' && <StatusIcon status="DONE" className="mt-0.5 text-done" />}
+      <p className="min-w-0 flex-1 break-words">{message}</p>
       <button
         type="button"
         onClick={onClose}
         aria-label="Fermer la notification"
-        className="rounded p-0.5 opacity-70 hover:opacity-100"
+        className="-m-1 rounded p-1.5 opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
       >
         <svg
           width="16"

@@ -8,16 +8,16 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <div className="flex justify-center py-12 text-indigo-600">
+      <div className="flex justify-center py-12 text-ink-900">
         <Spinner size="lg" label="Vérification de la session…" />
       </div>
     );
   }
   if (status === 'error') {
     return (
-      <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-        <p className="font-medium text-red-800">Impossible de vérifier votre session.</p>
-        <p className="mt-1 text-sm text-red-700">Le serveur ne répond pas correctement.</p>
+      <div role="alert" className="rounded-2xl bg-late p-6">
+        <p className="font-bold text-late-ink">Impossible de vérifier votre session.</p>
+        <p className="mt-1 text-sm text-late-ink">Le serveur ne répond pas correctement.</p>
         <Button variant="secondary" className="mt-4" onClick={retry}>
           Réessayer
         </Button>
